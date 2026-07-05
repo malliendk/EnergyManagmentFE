@@ -13,7 +13,7 @@ export class TileService {
   private tileSubject = new BehaviorSubject<Tile | undefined>(undefined)
   public tile$ = this.tileSubject.asObservable()
 
-  adjacencyURL: string = "http://localhost:8090/adjacency-sets"
+  adjacencyURL: string = "http://localhost:8080/adjacency-sets"
 
   constructor(private http: HttpClient,
               private colorService: ColorService) {

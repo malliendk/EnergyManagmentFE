@@ -12,7 +12,7 @@ export class GameDTOService {
   private gameDTOSubject = new BehaviorSubject<GameDTO | null>(null);
   public gameDTO$ = this.gameDTOSubject.asObservable()
 
-  private calculationServiceUrl: string = 'http://localhost:8093';
+  private calculationServiceUrl: string = 'http://localhost:8080';
   private sseUrlPostFix: string = 'stream/game-dto'
   private eventSource: EventSource | null = null;
 

@@ -7,7 +7,7 @@ import {Supervisor} from "../dtos/supervisor";
 })
 export class SupervisorService {
 
-  basePrefix = 'http://localhost:8090/supervisor';
+  basePrefix = 'http://localhost:8080/supervisor';
 
   constructor(private http: HttpClient) {}
 

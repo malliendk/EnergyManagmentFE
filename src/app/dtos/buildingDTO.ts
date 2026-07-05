@@ -13,6 +13,7 @@ export interface BuildingDTO {
   housing: number;
   housingRequirement: number;
   imageUri: string;
+  modelUrl: string;
   name: string;
   popularityCost: number;
   popularityIncome: number;

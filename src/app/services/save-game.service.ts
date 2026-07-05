@@ -10,8 +10,8 @@ import {GameDTO} from "../dtos/gameDTO";
 })
 export class SaveGameService {
 
-  private calculationServiceUrl: string = 'http://localhost:8093';
-  private storageServiceUrl: string = 'http://localhost:8090/save-game';
+  private calculationServiceUrl: string = 'http://localhost:8080';
+  private storageServiceUrl: string = 'http://localhost:8080/save-game';
 
   constructor(private http: HttpClient,
               private gameDTOService: GameDTOService) { }

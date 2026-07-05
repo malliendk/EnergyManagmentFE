@@ -30,7 +30,7 @@ export class BuildingService {
   building$ = this.buildingInGameSubject.asObservable();
   allBuildings$ = this.allBuildingsSubject.asObservable();
 
-  buildingAPIBaseURL: string = 'http://localhost:8093';
+  buildingAPIBaseURL: string = 'http://localhost:8080';
 
   constructor(private http: HttpClient) {
   }

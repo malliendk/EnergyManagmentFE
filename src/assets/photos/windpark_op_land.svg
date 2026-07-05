@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="247 52 318 328">
+<g id="building">
+  <polygon points="504.0,294.0 540.0,312.0 504.0,330.0 468.0,312.0" fill="#D8D2C2" stroke="#BFB8A4" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="498.4,310.0 509.6,310.0 506.5,180.0 501.5,180.0" fill="#F4F1EA" stroke="#BDB8A9" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="505.4,310.0 509.6,310.0 506.5,180.0 504.7,180.0" fill="#D9D5CA"/>
+  <polygon points="500.8,309.0 503.6,309.0 503.6,301.0 500.8,301.0" fill="#8F8A7B" stroke="#6E6A5D" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="494.65,169.0 511.65,169.0 511.65,181.0 494.65,181.0" fill="#E9E5DA" stroke="#BDB8A9" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="507.06,169.0 511.65,169.0 511.65,181.0 507.06,181.0" fill="#CBC6B8"/>
+  <polygon points="498.3,178.8 523.0,181.1 558.3,181.5 558.5,179.7 523.5,175.2 498.8,173.0" fill="#F7F5EF" stroke="#D0CBBD" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="489.6,176.4 475.2,196.6 457.2,227.0 458.7,228.0 480.1,200.0 494.3,179.7" fill="#F7F5EF" stroke="#D0CBBD" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="496.0,170.0 485.7,147.4 468.4,116.7 466.8,117.4 480.3,150.0 490.8,172.4" fill="#F7F5EF" stroke="#D0CBBD" stroke-width="0.5" stroke-linejoin="round"/>
+  <circle cx="494.65" cy="175.05" r="4.6" fill="#F4F1EA" stroke="#BDB8A9" stroke-width="0.5"/>
+  <circle cx="494.65" cy="175.05" r="1.6" fill="#CBC6B8"/>
+  <polygon points="324.0,248.0 360.0,266.0 324.0,284.0 288.0,266.0" fill="#D8D2C2" stroke="#BFB8A4" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="318.4,264.0 329.6,264.0 326.5,126.0 321.5,126.0" fill="#F4F1EA" stroke="#BDB8A9" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="325.4,264.0 329.6,264.0 326.5,126.0 324.7,126.0" fill="#D9D5CA"/>
+  <polygon points="320.8,263.0 323.6,263.0 323.6,255.0 320.8,255.0" fill="#8F8A7B" stroke="#6E6A5D" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="314.65,115.0 331.65,115.0 331.65,127.0 314.65,127.0" fill="#E9E5DA" stroke="#BDB8A9" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="327.06,115.0 331.65,115.0 331.65,127.0 327.06,127.0" fill="#CBC6B8"/>
+  <polygon points="318.8,117.8 324.1,93.6 328.8,58.6 327.1,58.3 318.3,92.4 313.2,116.6" fill="#F7F5EF" stroke="#D0CBBD" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="315.3,126.3 333.7,143.0 361.6,164.5 362.8,163.2 337.6,138.6 319.2,122.0" fill="#F7F5EF" stroke="#D0CBBD" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="309.8,119.1 286.2,126.6 253.5,140.0 254.1,141.7 288.0,132.2 311.6,124.5" fill="#F7F5EF" stroke="#D0CBBD" stroke-width="0.5" stroke-linejoin="round"/>
+  <circle cx="314.65" cy="121.05" r="4.6" fill="#F4F1EA" stroke="#BDB8A9" stroke-width="0.5"/>
+  <circle cx="314.65" cy="121.05" r="1.6" fill="#CBC6B8"/>
+  <polygon points="368.0,338.0 404.0,356.0 368.0,374.0 332.0,356.0" fill="#D8D2C2" stroke="#BFB8A4" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="362.4,354.0 373.6,354.0 370.5,212.0 365.5,212.0" fill="#F4F1EA" stroke="#BDB8A9" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="369.4,354.0 373.6,354.0 370.5,212.0 368.7,212.0" fill="#D9D5CA"/>
+  <polygon points="364.8,353.0 367.6,353.0 367.6,345.0 364.8,345.0" fill="#8F8A7B" stroke="#6E6A5D" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="358.65,201.0 375.65,201.0 375.65,213.0 358.65,213.0" fill="#E9E5DA" stroke="#BDB8A9" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="371.06,201.0 375.65,201.0 375.65,213.0 371.06,213.0" fill="#CBC6B8"/>
+  <polygon points="363.2,204.5 371.9,181.2 381.4,147.2 379.7,146.6 366.3,179.2 357.8,202.5" fill="#F7F5EF" stroke="#D0CBBD" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="358.6,212.3 374.4,231.4 399.1,256.7 400.5,255.5 379.0,227.6 363.0,208.6" fill="#F7F5EF" stroke="#D0CBBD" stroke-width="0.5" stroke-linejoin="round"/>
+  <polygon points="354.1,204.4 329.7,208.5 295.5,217.3 295.8,219.0 330.7,214.4 355.1,210.1" fill="#F7F5EF" stroke="#D0CBBD" stroke-width="0.5" stroke-linejoin="round"/>
+  <circle cx="358.65" cy="207.05" r="4.6" fill="#F4F1EA" stroke="#BDB8A9" stroke-width="0.5"/>
+  <circle cx="358.65" cy="207.05" r="1.6" fill="#CBC6B8"/>
+</g>
+</svg>
