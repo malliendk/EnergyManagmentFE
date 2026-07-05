@@ -1,6 +1,12 @@
 export interface BuildingDTO {
 
   id: number;
+  /**
+   * Zone types this building may be placed on. Backend-driven placement rule;
+   * while the backend does not send it yet, the frontend derives a fallback
+   * from the category table in services/zoning.ts.
+   */
+  allowedZoneTypes?: string[];
   canBePurchased: boolean;
   category: string;
   color: string;

@@ -1,0 +1,123 @@
+<div class="map-shell" [ngClass]="timeOfDayClass">
+  <svg #mapSvg
+       class="iso-map"
+       [class.armed]="!!armedBuilding"
+       [class.panning]="isPanning"
+       [attr.viewBox]="viewBox"
+       preserveAspectRatio="xMidYMid meet"
+       (pointerdown)="onPointerDown($event)"
+       (pointermove)="onPointerMove($event)"
+       (pointerup)="onPointerUp($event)"
+       (pointerleave)="onPointerLeave()"
+       (wheel)="onWheel($event)"
+       (contextmenu)="onContextMenu($event)"
+       (dragover)="onDragOver($event)"
+       (drop)="onDrop($event)">
+
+    <defs>
+      <!-- utility pole, drawn once and instanced per powered parcel -->
+      <g id="power-pole">
+        <line x1="0" y1="0" x2="0" y2="-36" class="pole-mast"/>
+        <line x1="-9" y1="-30" x2="9" y2="-30" class="pole-crossarm"/>
+        <line x1="-6" y1="-25" x2="6" y2="-25" class="pole-crossarm"/>
+        <circle cx="-9" cy="-30" r="1.3" class="pole-insulator"/>
+        <circle cx="9" cy="-30" r="1.3" class="pole-insulator"/>
+        <circle cx="0" cy="-36" r="1.3" class="pole-insulator"/>
+        <ellipse cx="0" cy="1" rx="5" ry="2.5" class="pole-shadow"/>
+      </g>
+    </defs>
+
+    <!-- plateau sides under the map edge -->
+    <polygon [attr.points]="skirtLeft" class="skirt skirt-left"/>
+    <polygon [attr.points]="skirtRight" class="skirt skirt-right"/>
+
+    <!-- terrain blocks -->
+    @for (block of terrainBlocks; track block.key) {
+      <polygon [attr.points]="block.points" [attr.fill]="block.fill" class="terrain-block"/>
+    }
+
+    <!-- parcel grid -->
+    @for (parcel of parcelShapes; track parcel.id) {
+      <polygon [attr.points]="parcel.points" class="parcel-outline"/>
+    }
+
+    <!-- selection & hover (under buildings so stamps sit on top) -->
+    @if (selectedShape) {
+      <polygon [attr.points]="selectedShape" class="selected-outline"/>
+    }
+    @if (hoverShape && !armedBuilding) {
+      <polygon [attr.points]="hoverShape" class="hover-outline"/>
+    }
+
+    <!-- placement-mode ghost footprint -->
+    @if (ghost) {
+      <polygon [attr.points]="ghost.points"
+               [class.ghost-footprint-ok]="ghost.valid"
+               [class.ghost-footprint-bad]="!ghost.valid"/>
+    }
+
+    <!-- per-tile stack: buildings and pole bases in one painter's order -->
+    @for (item of renderItems(); track item.key) {
+      @switch (item.kind) {
+        @case ('building') {
+          <g class="sprite">
+            <title>{{ item.sprite.name }}</title>
+            <polygon [attr.points]="item.sprite.shadow" class="sprite-shadow"/>
+            @if (item.sprite.href && item.sprite.box) {
+              <image [attr.href]="item.sprite.href"
+                     [attr.x]="item.sprite.box.x"
+                     [attr.y]="item.sprite.box.y"
+                     [attr.width]="item.sprite.box.width"
+                     [attr.height]="item.sprite.box.height"/>
+            }
+            @if (item.sprite.polys) {
+              @for (poly of item.sprite.polys; track $index) {
+                <polygon [attr.points]="poly.points" [attr.fill]="poly.fill" class="box-face"/>
+              }
+            }
+          </g>
+        }
+        @case ('pole') {
+          <use href="#power-pole" class="power-pole"
+               [attr.transform]="'translate(' + item.pole.x + ',' + item.pole.y + ')'"/>
+        }
+      }
+    }
+
+    <!-- overhead cable spans: drawn after ALL buildings so wires pass over rooftops -->
+    <g class="cable-layer">
+      @for (cable of power.cables(); track cable.id) {
+        <path [attr.d]="cable.path" class="cable"/>
+      }
+    </g>
+
+    <!-- dim unplaceable parcels while placing -->
+    @if (armedBuilding) {
+      @for (shape of invalidShapes; track shape.id) {
+        <polygon [attr.points]="shape.points" class="invalid-dim"/>
+      }
+    }
+
+    <!-- ghost stamp preview above everything -->
+    @if (ghost && ghost.href && ghost.box) {
+      <image class="ghost-image"
+             [attr.href]="ghost.href"
+             [attr.x]="ghost.box.x"
+             [attr.y]="ghost.box.y"
+             [attr.width]="ghost.box.width"
+             [attr.height]="ghost.box.height"/>
+    }
+  </svg>
+
+  <div class="zoom-controls">
+    <button type="button" (click)="zoomIn()" title="Zoom in">+</button>
+    <button type="button" (click)="zoomOut()" title="Zoom out">&minus;</button>
+    <button type="button" (click)="zoomReset()" title="Fit map">&#8634;</button>
+  </div>
+
+  @if (armedBuilding) {
+    <div class="placing-hint">
+      Placing <strong>{{ armedBuilding.name }}</strong> &mdash; click a bright parcel &middot; Esc to cancel
+    </div>
+  }
+</div>

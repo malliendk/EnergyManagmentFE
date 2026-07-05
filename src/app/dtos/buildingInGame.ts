@@ -14,6 +14,7 @@ export interface BuildingInGame {
   housing: number;
   housingRequirement: number;
   imageUri: string;
+  modelUrl: string;
   name: string;
   researchIncome: number;
   popularityCost: number;

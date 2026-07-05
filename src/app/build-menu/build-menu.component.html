@@ -1,0 +1,140 @@
+@if (!expanded) {
+  <!-- folded: slim tray on the right edge -->
+  <button type="button" class="tray" (click)="toggleExpanded()" title="Open construction panel">
+    <span class="tray-arrow">&#10094;</span>
+    <span class="tray-label">Build</span>
+  </button>
+} @else {
+  <aside class="build-menu">
+
+    <header class="menu-header">
+      <h5 class="menu-title">Construction</h5>
+      @if (gameDTO) {
+        <div class="funds-chip" title="Available funds">
+          {{ gameDTO.funds | currency: 'EUR' : 'symbol' : '1.0-0' }}
+        </div>
+      }
+      <button type="button" class="collapse-btn" (click)="toggleExpanded()" title="Collapse panel">
+        &#10095;
+      </button>
+    </header>
+
+    @if (armedBuilding) {
+      <div class="armed-banner">
+        <span>Placing: <strong>{{ armedBuilding.name }}</strong> &mdash; Esc cancels</span>
+        <button type="button" class="cancel-arm" (click)="cancelArm()">Cancel</button>
+      </div>
+    }
+
+    <div class="menu-body">
+      @if (selectedInGame) {
+        <!-- detail view for a building selected on the map -->
+        <section class="detail-panel">
+          <div class="detail-header">
+            <h6 class="detail-name">{{ selectedInGame.name }}</h6>
+            <button type="button" class="close-detail" (click)="closeDetail()" title="Close">&times;</button>
+          </div>
+          <img class="detail-image" [src]="selectedInGame.imageUri || thumbFor(selectedInGame)" [alt]="selectedInGame.name">
+          <app-building-info [building]="selectedInGame"></app-building-info>
+
+          @if (selectedInGame.solarPanelCapacity > 0 && selectedInGame.solarPanelAmount < selectedInGame.solarPanelCapacity) {
+            <div class="detail-action">
+              <label class="solar-label" for="solarAmount">
+                Solar panels ({{ selectedInGame.solarPanelAmount }}/{{ selectedInGame.solarPanelCapacity }})
+              </label>
+              <div class="solar-row">
+                <input id="solarAmount" type="number" class="solar-input"
+                       [min]="selectedInGame.solarPanelAmount"
+                       [max]="selectedInGame.solarPanelCapacity"
+                       name="solarPanelAmount" [(ngModel)]="solarPanelAmount">
+                <button type="button" class="btn-gold-3d" (click)="purchaseSolarPanels()">Buy panels</button>
+              </div>
+            </div>
+          } @else if (selectedInGame.solarPanelCapacity > 0) {
+            <div class="detail-note">Solar panels at full capacity</div>
+          }
+
+          @if (selectedTile && !selectedTile.hasPowerLine) {
+            <button type="button" class="btn-gold-3d full-width" (click)="purchasePowerLine()">
+              Connect power line
+            </button>
+          } @else if (selectedTile?.hasPowerLine) {
+            <div class="detail-note powered">&#9889; Connected to the grid</div>
+          }
+        </section>
+      } @else {
+        <!-- category header -->
+        <section class="category-head">
+          <span class="category-icon">{{ currentPage.icon }}</span>
+          <div class="category-text">
+            <h6 class="category-name">{{ currentPage.label }}</h6>
+            <p class="category-desc">{{ currentPage.description }}</p>
+          </div>
+          <span class="category-count">{{ pageIndex + 1 }}/{{ pages.length }}</span>
+        </section>
+
+        <!-- picker: golden paging arrows flank the building block -->
+        <section class="picker-row">
+          <button type="button" class="page-arrow" (click)="previousPage()" title="Previous category">
+            <span class="arrow-glyph">&#10094;</span>
+          </button>
+
+          <div class="catalog-grid">
+            @for (building of visibleBuildings; track building.id) {
+              <div class="building-card"
+                   [ngClass]="[selectedCue(building), !canPurchase(building) ? 'unavailable' : '']"
+                   draggable="true"
+                   (dragstart)="onDragStart(building, $event)"
+                   (click)="selectBuilding(building)">
+                <div class="card-thumb">
+                  <img [src]="thumbFor(building)" [alt]="building.name" loading="lazy">
+                </div>
+                <div class="card-name">{{ building.name }}</div>
+              </div>
+            } @empty {
+              <p class="empty-note">Nothing available in this category yet.</p>
+            }
+          </div>
+
+          <button type="button" class="page-arrow" (click)="nextPage()" title="Next category">
+            <span class="arrow-glyph">&#10095;</span>
+          </button>
+        </section>
+
+        <!-- lower section: stats + Purchase -->
+        @if (inspected) {
+          <section class="inspect-panel">
+            <div class="inspect-title-row">
+              <h6 class="inspect-name">{{ inspected.name }}</h6>
+              <span class="inspect-price">{{ inspected.price | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+            </div>
+            <app-building-info [building]="inspected"></app-building-info>
+            @if (armedBuilding?.id === inspected.id) {
+              <button type="button" class="btn-gold-3d full-width armed-state" (click)="cancelArm()">
+                Placing&hellip; click the map (Esc to cancel)
+              </button>
+            } @else {
+              <button type="button" class="btn-gold-3d full-width"
+                      [disabled]="!canPurchase(inspected)"
+                      (click)="purchase()">
+                Purchase
+              </button>
+            }
+          </section>
+        }
+
+        <!-- future: the event log feed ("building built", "income increased",
+             "special event") slots in here as another <section> -->
+      }
+    </div>
+  </aside>
+}
+
+@if (validationError !== '') {
+  <app-modal [showHeader]="true" [headerClass]="'bg-danger'">
+    <div modal-body class="d-flex flex-column align-items-center">
+      <p>{{ validationError }}</p>
+      <button class="btn btn-outline-primary" (click)="resetValidationError()">Close</button>
+    </div>
+  </app-modal>
+}
