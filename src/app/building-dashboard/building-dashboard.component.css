@@ -1,8 +1,10 @@
-/* The map fills the shell; the construction panel overlays the right edge
-   (it positions itself absolutely against this container). It never covers
-   the navbar because the shell starts below it. */
+/* The map and the construction panel are flex siblings: the map shrinks when
+   the panel is expanded so every tile stays visible and clickable, and grows
+   back when the panel collapses to its slim tray. The panel never covers the
+   navbar because the shell starts below it. */
 .city-shell {
-  position: relative;
+  display: flex;
+  gap: 10px;
   width: 96vw;
   height: calc(100vh - 130px);
   min-height: 520px;
@@ -11,6 +13,45 @@
 
 .map-pane {
   display: block;
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   height: 100%;
+}
+
+/* golden view-mode toggle docked at the map's top-left, next to the
+   iso view's zoom controls */
+.mode-toggle {
+  position: absolute;
+  top: 14px;
+  left: 62px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1px solid #a8842e;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #ffe9a8 0%, #e8c56a 45%, #c9a144 100%);
+  color: #4a371c;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow:
+    0 3px 6px rgba(90, 60, 10, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -3px 4px rgba(120, 84, 20, 0.45);
+  transition: transform 90ms ease, filter 120ms ease;
+}
+
+.mode-toggle:hover {
+  filter: brightness(1.06);
+}
+
+.mode-toggle:active {
+  transform: translateY(2px);
+}
+
+.mode-icon {
+  font-size: 1rem;
+  line-height: 1;
 }

@@ -70,6 +70,37 @@
   pointer-events: none;
 }
 
+.road-sidewalk {
+  fill: #b9bcc0;
+  stroke: rgba(70, 74, 80, 0.35);
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+
+.road-footpath {
+  fill: #cfc3a8;
+  stroke: rgba(90, 76, 40, 0.35);
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+
+.road-surface {
+  fill: #74777c;
+  stroke: #5d6065;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.road-centerline {
+  fill: none;
+  stroke: #e8e4d8;
+  stroke-width: 1.1;
+  stroke-dasharray: 7 6;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
 .power-pole {
   pointer-events: none;
 }

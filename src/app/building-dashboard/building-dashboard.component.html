@@ -1,4 +1,19 @@
 <div class="city-shell">
-  <app-iso-map class="map-pane"></app-iso-map>
-  <app-build-menu></app-build-menu>
+  @if (viewMode.mode() === 'iso') {
+    <app-iso-map class="map-pane"></app-iso-map>
+    <app-build-menu></app-build-menu>
+  } @else {
+    <app-walk-view class="map-pane"></app-walk-view>
+  }
+
+  <button type="button"
+          class="mode-toggle"
+          (click)="viewMode.toggle()"
+          [title]="viewMode.mode() === 'iso' ? 'Walk through your city in first person' : 'Return to the map view'">
+    @if (viewMode.mode() === 'iso') {
+      <span class="mode-icon">&#128694;</span> Walk the city
+    } @else {
+      <span class="mode-icon">&#128506;</span> Back to map
+    }
+  </button>
 </div>

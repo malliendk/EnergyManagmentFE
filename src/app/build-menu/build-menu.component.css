@@ -1,25 +1,22 @@
-/* The panel overlays the map's right edge; the host itself is click-through
-   so the map stays playable around the panel. */
+/* The panel is a flex sibling of the map (see building-dashboard): the map
+   shrinks when the panel expands so every tile stays visible and clickable.
+   The host width follows the expanded/collapsed state. */
 :host {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
   display: block;
-  pointer-events: none;
-  z-index: 20;
+  height: 100%;
+  flex: 0 0 auto;
+  width: 34px;
+}
+
+:host(.expanded) {
+  width: 380px;
+  max-width: 88vw;
 }
 
 /* ------------------------------------------------------------ folded tray */
 
 .tray {
-  pointer-events: auto;
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 50vh;
-  min-height: 260px;
+  height: 100%;
   width: 34px;
   display: flex;
   flex-direction: column;
@@ -27,8 +24,7 @@
   justify-content: center;
   gap: 14px;
   border: 1px solid #caa64a;
-  border-right: none;
-  border-radius: 12px 0 0 12px;
+  border-radius: 12px;
   background: linear-gradient(180deg, #fdf3e3 0%, #f3e2c8 100%);
   box-shadow: -4px 0 14px rgba(60, 40, 10, 0.35);
   cursor: pointer;
@@ -56,18 +52,12 @@
 /* ------------------------------------------------------------ panel shell */
 
 .build-menu {
-  pointer-events: auto;
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 372px;
-  max-width: 88vw;
+  height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   border: 1px solid #caa64a;
-  border-right: none;
-  border-radius: 14px 0 0 14px;
+  border-radius: 14px;
   background:
     linear-gradient(180deg, rgba(255, 250, 240, 0.97) 0%, rgba(246, 233, 211, 0.97) 100%);
   box-shadow: -8px 0 26px rgba(60, 40, 10, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
@@ -487,4 +477,20 @@
   border-color: #caa64a;
   color: #8a6410;
   font-weight: 700;
+}
+
+.road-bonus-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border: 1px solid #caa64a;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fff3cd, #ffe9a8);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #6d4f1c;
+  cursor: help;
 }

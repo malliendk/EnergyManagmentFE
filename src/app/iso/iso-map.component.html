@@ -41,6 +41,19 @@
       <polygon [attr.points]="parcel.points" class="parcel-outline"/>
     }
 
+    <!-- streets, derived automatically from placed buildings:
+         sidewalks under footpaths under asphalt -->
+    @for (sidewalk of sidewalkShapes(); track sidewalk.id) {
+      <polygon [attr.points]="sidewalk.points" class="road-sidewalk"/>
+    }
+    @for (path of footpathShapes(); track path.id) {
+      <polygon [attr.points]="path.points" class="road-footpath"/>
+    }
+    @for (road of roadShapes(); track road.id) {
+      <polygon [attr.points]="road.points" class="road-surface"/>
+      <polyline [attr.points]="road.line" class="road-centerline"/>
+    }
+
     <!-- selection & hover (under buildings so stamps sit on top) -->
     @if (selectedShape) {
       <polygon [attr.points]="selectedShape" class="selected-outline"/>

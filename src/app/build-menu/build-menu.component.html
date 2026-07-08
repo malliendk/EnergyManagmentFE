@@ -35,6 +35,15 @@
             <button type="button" class="close-detail" (click)="closeDetail()" title="Close">&times;</button>
           </div>
           <img class="detail-image" [src]="selectedInGame.imageUri || thumbFor(selectedInGame)" [alt]="selectedInGame.name">
+          @if (selectedRoadBonus; as bonus) {
+            <div class="road-bonus-note" title="Extra income while this building is connected to the street network">
+              &#128739;&#65039; Road connected:
+              @if (bonus.goldIncome > 0) {<span>+{{ bonus.goldIncome | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>}
+              @if (bonus.popularityIncome > 0) {<span>+{{ bonus.popularityIncome }} pop</span>}
+              @if (bonus.researchIncome > 0) {<span>+{{ bonus.researchIncome }} science</span>}
+              @if (bonus.environmentalScore > 0) {<span>+{{ bonus.environmentalScore }} score</span>}
+            </div>
+          }
           <app-building-info [building]="selectedInGame"></app-building-info>
 
           @if (selectedInGame.solarPanelCapacity > 0 && selectedInGame.solarPanelAmount < selectedInGame.solarPanelCapacity) {

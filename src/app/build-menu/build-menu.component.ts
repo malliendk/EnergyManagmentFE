@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, HostBinding, OnDestroy, OnInit} from '@angular/core';
 import {CurrencyPipe, NgClass} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {Subscription} from 'rxjs';
@@ -12,6 +12,7 @@ import {TileService} from '../services/tile.service';
 import {PlacementService} from '../services/placement.service';
 import {PurchaseService} from '../services/purchase.service';
 import {ColorService} from '../services/color.service';
+import {RoadBonus, RoadBonusService} from '../services/road-bonus.service';
 import {BuildingInfoComponent} from '../building-info/building-info.component';
 import {ModalComponent} from '../components/modal/modal.component';
 import {
@@ -63,7 +64,7 @@ export class BuildMenuComponent implements OnInit, OnDestroy {
     {key: CATEGORY_POWER_PLANT, label: 'Power Plants', icon: '▲', description: 'Large-scale generation on the industrial power-plant grounds.'},
   ];
 
-  expanded = true;
+  @HostBinding('class.expanded') expanded = true;
   pageIndex = 0;
 
   allBuildings: BuildingDTO[] = [];
@@ -81,7 +82,13 @@ export class BuildMenuComponent implements OnInit, OnDestroy {
               private tileService: TileService,
               private placementService: PlacementService,
               private purchaseService: PurchaseService,
-              private colorService: ColorService) {
+              private colorService: ColorService,
+              private roadBonusService: RoadBonusService) {
+  }
+
+  /** road-connection bonus of the selected placed building, if any */
+  get selectedRoadBonus(): RoadBonus | undefined {
+    return this.selectedTile ? this.roadBonusService.bonusForParcel(this.selectedTile.id) : undefined;
   }
 
   ngOnInit() {

@@ -1,8 +1,9 @@
-import {Component, EventEmitter, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, OnInit, Output, inject} from '@angular/core';
 import {CommonModule, CurrencyPipe} from "@angular/common";
 import {GameDTO} from "../../dtos/gameDTO";
 import {Subscription} from "rxjs";
 import {GameDTOService} from "../../services/game-dto.service";
+import {RoadBonusService} from "../../services/road-bonus.service";
 
 @Component({
     selector: 'app-navbar',
@@ -15,6 +16,9 @@ export class NavbarComponent implements OnInit {
 
   private gameDTOSubscription = new Subscription()
   gameDTO!: GameDTO;
+
+  /** extra income from buildings connected to the street network */
+  readonly roadBonus = inject(RoadBonusService).totals;
 
   @Output() passViewType = new EventEmitter<{
     viewType: string,

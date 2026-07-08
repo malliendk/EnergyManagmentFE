@@ -1,0 +1,24 @@
+<div class="walk-shell">
+  <canvas #glCanvas></canvas>
+
+  @if (!locked()) {
+    <div class="walk-overlay">
+      <div class="overlay-card">
+        <h5 class="overlay-title">First-person mode</h5>
+        @if (ready()) {
+          <p class="overlay-lead">Walk your city at street level.</p>
+          <button type="button" class="btn-gold-3d" (click)="lock()">Click to walk</button>
+          <p class="overlay-hint">
+            <strong>WASD</strong> move &middot; <strong>mouse</strong> look
+            &middot; <strong>Esc</strong> pause &middot; <strong>Esc twice</strong> back to map
+          </p>
+        } @else {
+          <p class="overlay-lead">Building the city&hellip;</p>
+        }
+        <button type="button" class="exit-link" (click)="exitToMap()">&larr; Back to map view</button>
+      </div>
+    </div>
+  } @else {
+    <div class="hud-hint">WASD to move &middot; mouse to look &middot; Esc to exit</div>
+  }
+</div>

@@ -16,6 +16,11 @@
       @if (gameDTO.goldIncome < 0) {
         <div class="funds">-{{ gameDTO.goldIncome | currency: 'EUR' }}</div>
       }
+      @if (roadBonus().goldIncome > 0) {
+        <div class="road-bonus" title="Road connection bonus: connected commercial buildings and attractions earn extra gold">
+          &#128739;&#65039; +{{ roadBonus().goldIncome | currency: 'EUR' : 'symbol' : '1.0-0' }}
+        </div>
+      }
         </div>
     <div class="d-flex justify-content-center w-30 ml-1">
       <div class="popularity">Pop: {{ gameDTO.popularity | number: '1.0-0' }}</div>
@@ -24,6 +29,11 @@
       }
       @if (gameDTO.popularityIncome < 0) {
         <div class="popularity">-{{ gameDTO.popularityIncome | number:'1.2-2' }}</div>
+      }
+      @if (roadBonus().popularityIncome > 0) {
+        <div class="road-bonus" title="Road connection bonus: connected homes and public facilities add popularity">
+          &#128739;&#65039; +{{ roadBonus().popularityIncome }}
+        </div>
       }
     </div>
     <div class="d-flex justify-content-center w-30">
@@ -36,6 +46,11 @@
       </div>
 
       <div class="research">+{{ gameDTO.researchIncome | number: '1.2-2' }}</div>
+      @if (roadBonus().researchIncome > 0) {
+        <div class="road-bonus" title="Road connection bonus: connected libraries, universities and the town hall add science">
+          &#128739;&#65039; +{{ roadBonus().researchIncome }}
+        </div>
+      }
     </div>
     <div class="d-flex justify-content-center w-30">
       <div class="environmental-score">Score:  {{ gameDTO.environmentalScore }}</div>

@@ -22,6 +22,13 @@ import {BuildingService} from '../services/building.service';
 import {PlacementService} from '../services/placement.service';
 import {PowerNetworkService, PowerPole} from '../services/power-network.service';
 import {
+  RoadNetworkService,
+  RoadSegment,
+  deriveFootpaths,
+  sidewalkRects,
+} from '../services/road-network.service';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {
   BLOCKS_PER_PARCEL,
   WORLD_HEIGHT,
   WORLD_WIDTH,
@@ -37,14 +44,7 @@ import {
   unproject,
 } from './iso-projection';
 import {mapDefFor} from './building-catalog';
-import {
-  TILE_TYPE_COMMERCIAL,
-  TILE_TYPE_ENERGY_TRANSPORT,
-  TILE_TYPE_GRASSLAND,
-  TILE_TYPE_HOUSING,
-  TILE_TYPE_POWER_PLANT,
-  TILE_TYPE_SEA,
-} from '../constants/constants';
+import {blockShade} from './zone-shades';
 
 interface TerrainBlock {
   key: string;
@@ -84,15 +84,6 @@ interface Ghost {
   box?: { x: number; y: number; width: number; height: number };
 }
 
-const ZONE_SHADES: Record<string, string[]> = {
-  [TILE_TYPE_GRASSLAND]: ['#8fb56a', '#87ae61', '#96bb72', '#82a95c'],
-  [TILE_TYPE_SEA]: ['#4a8fc7', '#4489c0', '#5297cd', '#3f83ba'],
-  [TILE_TYPE_HOUSING]: ['#cdb98f', '#c6b287', '#d3bf96', '#c0ac81'],
-  [TILE_TYPE_COMMERCIAL]: ['#a9b0b7', '#a2a9b0', '#b0b7be', '#9ba2a9'],
-  [TILE_TYPE_POWER_PLANT]: ['#6a6d70', '#64676a', '#707376', '#5e6164'],
-  [TILE_TYPE_ENERGY_TRANSPORT]: ['#b5a684', '#ae9f7d', '#bcad8b', '#a79876'],
-};
-
 const BOX_ROOF = '#e7e1d3';
 const BOX_LEFT = '#cfc8b8';
 const BOX_RIGHT = '#b3ab9a';
@@ -111,6 +102,35 @@ export class IsoMapComponent implements OnInit, OnDestroy {
   @ViewChild('mapSvg', {static: true}) mapSvg!: ElementRef<SVGSVGElement>;
 
   readonly power = inject(PowerNetworkService);
+  private readonly roadNetwork = inject(RoadNetworkService);
+
+  private readonly gameDTOSignal = toSignal(inject(GameDTOService).gameDTO$, {initialValue: null});
+
+  /** street strips + dashed center lines, derived live from placed buildings */
+  readonly roadShapes = computed(() => this.roadNetwork.segments().map(seg => ({
+    id: seg.id,
+    points: diamondPoints(seg.u0, seg.v0, seg.w, seg.d),
+    line: this.roadCenterLine(seg),
+  })));
+
+  /** concrete sidewalks flanking every street */
+  readonly sidewalkShapes = computed(() => this.roadNetwork.segments()
+    .flatMap(sidewalkRects)
+    .map(rect => ({id: rect.id, points: diamondPoints(rect.u0, rect.v0, rect.w, rect.d)})));
+
+  /** walkways from connected buildings to their street */
+  readonly footpathShapes = computed(() => deriveFootpaths(
+    this.gameDTOSignal()?.tiles ?? [],
+    this.roadNetwork.segments(),
+    tile => {
+      if (!tile.building) {
+        return null;
+      }
+      const def = mapDefFor(tile.building.id, tile.building.category);
+      const anchor = footprintAnchor(tile.id, def.w, def.d);
+      return {u: anchor.u, v: anchor.v, w: def.w, d: def.d};
+    },
+  ).map(rect => ({id: rect.id, points: diamondPoints(rect.u0, rect.v0, rect.w, rect.d)})));
 
   private subscription = new Subscription();
 
@@ -233,7 +253,6 @@ export class IsoMapComponent implements OnInit, OnDestroy {
     const parcels: ParcelShape[] = [];
     for (const tile of tiles) {
       const {u, v} = parcelOrigin(tile.id);
-      const shades = ZONE_SHADES[tile.zoneType] ?? ZONE_SHADES[TILE_TYPE_GRASSLAND];
       for (let du = 0; du < BLOCKS_PER_PARCEL; du++) {
         for (let dv = 0; dv < BLOCKS_PER_PARCEL; dv++) {
           const bu = u + du;
@@ -241,7 +260,7 @@ export class IsoMapComponent implements OnInit, OnDestroy {
           blocks.push({
             key: `${bu},${bv}`,
             points: diamondPoints(bu, bv, 1, 1),
-            fill: shades[this.jitterIndex(bu, bv, shades.length)],
+            fill: blockShade(tile.zoneType, bu, bv),
           });
         }
       }
@@ -346,14 +365,19 @@ export class IsoMapComponent implements OnInit, OnDestroy {
     }
   }
 
+  private roadCenterLine(seg: RoadSegment): string {
+    const from = seg.axis === 'v'
+      ? project(seg.u0 + seg.w / 2, seg.v0)
+      : project(seg.u0, seg.v0 + seg.d / 2);
+    const to = seg.axis === 'v'
+      ? project(seg.u0 + seg.w / 2, seg.v0 + seg.d)
+      : project(seg.u0 + seg.w, seg.v0 + seg.d / 2);
+    return `${from.x},${from.y} ${to.x},${to.y}`;
+  }
+
   private parcelDiamond(parcelId: number): string {
     const {u, v} = parcelOrigin(parcelId);
     return diamondPoints(u, v, BLOCKS_PER_PARCEL, BLOCKS_PER_PARCEL);
-  }
-
-  private jitterIndex(u: number, v: number, length: number): number {
-    const noise = Math.sin(u * 127.1 + v * 311.7) * 43758.5453;
-    return Math.abs(Math.floor((noise - Math.floor(noise)) * length)) % length;
   }
 
   private refreshGhost() {
