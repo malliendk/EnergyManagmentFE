@@ -10,15 +10,23 @@ import {
   CATEGORY_PUBLIC_FACILITY,
 } from '../constants/constants';
 
+function building(category: string, name: string, tileId: number): BuildingInGame {
+  return {
+    id: 1, instanceId: tileId, tileId, name, category, color: '', canBePurchased: true,
+    description: '', energyProduction: 0, energyConsumption: 0, environmentalScore: 0,
+    goldIncome: 0, gridCapacity: 0, housing: 0, housingRequirement: 0, imageUri: '', modelUrl: '',
+    researchIncome: 0, popularityCost: 0, popularityIncome: 0, price: 0, solarPanelAmount: 0,
+    solarPanelCapacity: 0, productionScale: 1, raw: {} as any,
+  };
+}
+
 function tile(id: number, category?: string, name = 'B'): Tile {
   return {
-    id,
-    zoneType: 'Housing',
-    building: category
-      ? ({id: 1, tileId: id, name, category, color: ''} as BuildingInGame)
-      : undefined,
-    adjacencySet: undefined,
-    color: '',
+    // col/row mirror the default 10x8 test grid road-network.ts assumes (no configureGrid() in specs)
+    id, col: id % 10, row: Math.floor(id / 10),
+    terrain: 'GRASS', waterKind: null, zone: 'HOUSING',
+    owned: true, explored: true, hasBridge: false,
+    building: category ? building(category, name, id) : undefined,
     hasPowerLine: false,
   };
 }
@@ -26,17 +34,17 @@ function tile(id: number, category?: string, name = 'B'): Tile {
 describe('road bonuses', () => {
 
   it('rewards each category per the design table', () => {
-    expect(roadBonusFor('Vrijstaand huis', CATEGORY_HOUSING).popularityIncome).toBe(2);
+    expect(roadBonusFor('Detached House', CATEGORY_HOUSING).popularityIncome).toBe(2);
     expect(roadBonusFor('Office Complex', CATEGORY_COMMERCIAL).goldIncome).toBe(25);
     expect(roadBonusFor('Library', CATEGORY_PUBLIC_FACILITY).researchIncome).toBe(10);
-    expect(roadBonusFor('Universiteit', CATEGORY_PUBLIC_FACILITY).researchIncome).toBe(20);
+    expect(roadBonusFor('University', CATEGORY_PUBLIC_FACILITY).researchIncome).toBe(20);
     const townHall = roadBonusFor('Town Hall', CATEGORY_PUBLIC_FACILITY);
     expect(townHall.goldIncome).toBeGreaterThan(0);
     expect(townHall.popularityIncome).toBeGreaterThan(0);
     expect(townHall.researchIncome).toBeGreaterThan(0);
     expect(townHall.environmentalScore).toBeGreaterThan(0);
-    expect(roadBonusFor('Pretpark', CATEGORY_CITY_HIGHLIGHT).goldIncome).toBe(15);
-    expect(roadBonusFor('Kolencentrale', CATEGORY_POWER_PLANT).goldIncome).toBe(0);
+    expect(roadBonusFor('Theme Park', CATEGORY_CITY_HIGHLIGHT).goldIncome).toBe(15);
+    expect(roadBonusFor('Coal Plant', CATEGORY_POWER_PLANT).goldIncome).toBe(0);
   });
 
   it('derives frontage parcels from segment lattice ids', () => {

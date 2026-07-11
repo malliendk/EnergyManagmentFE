@@ -1,11 +1,25 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, inject} from '@angular/core';
 import {NgClass} from "@angular/common";
 import {PerkViewComponent} from "../../components/perk-view/perk-view.component";
 import {GameDTO} from "../../dtos/gameDTO";
 import {Supervisor} from "../../dtos/supervisor";
-import {SupervisorService} from "../../services/supervisor.service";
-import {GameDTOService} from "../../services/game-dto.service";
+import {CatalogStore} from "../../core/state/catalog.store";
+import {GameStore} from "../../core/state/game.store";
+import {SessionStore} from "../../core/state/session.store";
 
+/**
+ * Dual-purpose, same as the branch original: supervisor PICKER before the
+ * game starts, PERK dashboard once it's running.
+ *
+ * Perk levels/costs are NOT server truth (backend gap — see
+ * `SessionStore`'s header comment: `GameDTO` has no `supervisor` sub-object
+ * even though `PUT .../supervisor/perks` exists and returns a full
+ * `GameDTO`). F1 still kills the *old* level-upgrade bug (mapper copy-paste
+ * bugs, optimistic-only global state) by routing every upgrade through the
+ * real per-game endpoint one perk at a time — it just can't render the
+ * result from `GameDTO` until that endpoint's response carries supervisor
+ * state, flagged for F7.
+ */
 @Component({
   selector: 'app-supervisor',
   templateUrl: './supervisor.component.html',
@@ -18,132 +32,76 @@ import {GameDTOService} from "../../services/game-dto.service";
 })
 export class SupervisorComponent implements OnInit {
 
-  @Input() gameDTO!: GameDTO;
+  @Input() gameDTO?: GameDTO;
   @Input() isInitiatingGame!: boolean;
   @Input() isDashboardOpen: boolean = false;
   @Output() passSupervisor = new EventEmitter<Supervisor>();
   @Output() passCityView = new EventEmitter<string>();
-  @Output() passDTOtoTopLevel = new EventEmitter<GameDTO>();
+
+  private readonly catalog = inject(CatalogStore);
+  private readonly gameStore = inject(GameStore);
+  private readonly session = inject(SessionStore);
 
   supervisors: Supervisor[] = [];
-  supervisor!: Supervisor;
-  remainingResearchTotal!: number;
+  supervisor?: Supervisor;
+
   upgradeCostPerLevel: number = 500;
 
-  monetizingBaseLevel!: number;
-  budgetingBaseLevel!: number;
-  politicsBaseLevel!: number;
-  engagementBaseLevel!: number;
-  innovationBaseLevel!: number;
-  researchEfficiency!: number;
-  distributionEfficiencyLevel!: number;
-  lineResilienceBaseLevel!: number;
-
-  chooseSupervisorText: string = 'Kies je supervisor';
   financeText: string = 'Finance';
-  monetizingText: string = 'Monetizing';
-  budgetingText: string = 'Budgeting';
-  popularityText: string = 'Popularity';
-  politicsText: string = 'Politics';
-  engagementText: string = 'Engagement';
-  researchText: string = 'Research';
-  innovationText: string = 'Innovation';
-  researchEfficiencyText: string = 'Efficiency';
-  electricityGridText: string = 'Grid';
-  distributionEfficiencyText: string = 'Distribution Efficiency';
-  lineResilienceText: string = 'Line Resilience';
+  monetizingText: string = 'Gold';
+  budgetingText: string = 'Popularity';
+  researchText: string = 'Research & Grid';
+  innovationText: string = 'Research';
+  gridText: string = 'Grid';
 
   cityViewText: string = 'buildings';
-
-  constructor(private supervisorService: SupervisorService,
-              private gameDTOService: GameDTOService) {
-  }
 
   ngOnInit(): void {
     if (this.isInitiatingGame) {
       this.findAll();
     } else {
-      this.supervisor = this.gameDTO.supervisor;
-      this.remainingResearchTotal = this.gameDTO.research;
-      this.monetizingBaseLevel = this.supervisor.perkGoldIncome;
-      this.budgetingBaseLevel = this.supervisor.perkGoldCost;
-      this.politicsBaseLevel = this.supervisor.perkPopularityIncome;
-      this.engagementBaseLevel = this.supervisor.perkPopularityCost;
-      this.innovationBaseLevel = this.supervisor.perkResearchIncome;
-      this.researchEfficiency = this.supervisor.perkResearchCost;
-      this.distributionEfficiencyLevel = this.supervisor.perkGridEfficiency;
-      this.lineResilienceBaseLevel = this.supervisor.perkGridResilience;
+      this.supervisor = this.session.chosenSupervisor();
     }
   }
 
-  selectSupervisor(supervisor: Supervisor) {
-    console.log(supervisor.name)
-    this.supervisor = supervisor;
-    this.passSupervisor.emit(supervisor);
+  get perkLevels() {
+    return this.session.perkLevels();
   }
 
   findAll(): void {
-    this.supervisorService.findAll()
-      .subscribe(supervisors => this.supervisors = supervisors);
+    this.catalog.loadSupervisors().subscribe(() => this.supervisors = this.catalog.supervisors());
+  }
+
+  selectSupervisor(supervisor: Supervisor) {
+    this.supervisor = supervisor;
+    this.session.chooseSupervisor(supervisor);
+    this.passSupervisor.emit(supervisor);
   }
 
   getSelected(supervisorId: number) {
-    if (this.supervisor) {
-      return supervisorId === this.supervisor.id ? 'selected' : '';
-    } else {
+    return this.supervisor && supervisorId === this.supervisor.id ? 'selected' : '';
+  }
+
+  /** perk-view emits {cost, level, variableName} — variableName maps back to a perk key. */
+  processUpgrade(upgrade: {cost: number; level: number; variableName: string}) {
+    const perk = this.perkKeyFor(upgrade.variableName);
+    if (!perk || !this.gameDTO) {
       return;
     }
+    this.gameStore.spendPerk(this.gameDTO.gameId, {perk}).subscribe({
+      next: () => this.session.bumpPerk(perk.toLowerCase()),
+      error: () => { /* toasted globally by the HTTP error interceptor */ },
+    });
   }
 
-  processUpgrade(upgrade: { cost: number; level: number; variableName: string}) {
-    this.remainingResearchTotal -= upgrade.cost;
-    this.assignLevel(upgrade.level, upgrade.variableName);
-  }
-
-  assignLevel(level: number, variableName: string) {
+  private perkKeyFor(variableName: string): string | null {
     switch (variableName) {
-      case this.monetizingText: this.supervisor.perkGoldIncome = level;
-        break;
-      case this.budgetingText: this.supervisor.perkGoldCost = level;
-        break;
-      case this.engagementText: this.supervisor.perkPopularityIncome = level;
-        break;
-      case this.politicsText: this.supervisor.perkPopularityCost = level;
-        break;
-      case this.innovationText: this.supervisor.perkResearchIncome = level;
-        break;
-      case this.researchEfficiencyText: this.supervisor.perkResearchCost = level;
-        break;
-      case this.distributionEfficiencyText: this.supervisor.perkGridEfficiency = level;
-        break;
-      case this.lineResilienceText: this.supervisor.perkGridResilience = level;
-        break;
+      case this.monetizingText: return 'GOLD';
+      case this.budgetingText: return 'POPULARITY';
+      case this.innovationText: return 'RESEARCH';
+      case this.gridText: return 'GRID';
+      default: return null;
     }
-  }
-
-  upgrade() {
-    this.gameDTO.research -= this.remainingResearchTotal;
-    this.gameDTO.supervisor = this.supervisor;
-    this.passDTOtoTopLevel.emit(this.gameDTO);
-    this.supervisorService.update(this.supervisor);
-    this.toggleCityView();
-  }
-
-  cancel() {
-    this.resetSupervisorLevels();
-    this.remainingResearchTotal = this.gameDTO.research;
-    this.toggleCityView();
-  }
-
-  resetSupervisorLevels() {
-    this.supervisor.perkGoldIncome = this.monetizingBaseLevel;
-    this.supervisor.perkGoldCost = this.budgetingBaseLevel;
-    this.supervisor.perkPopularityIncome = this.politicsBaseLevel;
-    this.supervisor.perkPopularityCost = this.engagementBaseLevel;
-    this.supervisor.perkResearchIncome = this.innovationBaseLevel;
-    this.supervisor.perkResearchCost = this.researchEfficiency;
-    this.supervisor.perkGridEfficiency = this.distributionEfficiencyLevel;
-    this.supervisor.perkGridResilience = this.lineResilienceBaseLevel;
   }
 
   toggleCityView() {

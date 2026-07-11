@@ -1,83 +1,21 @@
-import {Component, Input, OnInit} from '@angular/core';
-import {CommonModule} from "@angular/common";
+import {Component, Input} from '@angular/core';
+import {CommonModule, CurrencyPipe} from "@angular/common";
 import {GameDTO} from "../../dtos/gameDTO";
-import {SupplyTypes} from "../../constants/supplyType";
 
+/**
+ * `/game/:id/townhall` — F1 functional pass only (§10.3's full tab layout
+ * with buildings registry / districts / campaigns / achievements is F7).
+ * Everything here is `GameDTO` truth, no client-side math, so it can never
+ * disagree with the navbar (§10.1's "by construction" rule already applies).
+ */
 @Component({
     selector: 'app-townhall-dashboard',
     templateUrl: './town-hall-dashboard.component.html',
     styleUrls: ['./town-hall-dashboard.component.css'],
     standalone: true,
-  imports: [CommonModule]
+  imports: [CommonModule, CurrencyPipe]
 })
-export class TownHallDashboardComponent implements OnInit {
+export class TownHallDashboardComponent {
 
   @Input() gameDTO!: GameDTO;
-
-  componentView: string = 'campaigns';
-  selectedCampaignType: string = '';
-
-  chartResults: any[] = [];
-  customColors: any[] = [];
-
-  showLabels: boolean = true;
-
-
-  constructor() {
-  }
-
-  ngOnInit(): void {
-    this.customColors = this.setCustomColors();
-  }
-
-  setCustomColors(): { name: string, value: string }[] {
-    return [
-      {name: SupplyTypes.OPTIMAL.name, value: SupplyTypes.OPTIMAL.color},
-      {name: SupplyTypes.SURPLUS.name, value: SupplyTypes.SURPLUS.color},
-      {name: SupplyTypes.SHORTAGE.name, value: SupplyTypes.SHORTAGE.color}
-    ]
-  }
-
-  // getAccountNumberByType() {
-  //   this.optimalAccountsNumber = this.accountService.filterAccountByType(mockGameObject, SupplyTypes.OPTIMAL.name).length -200;
-  //   this.surplusAccounts = this.accountService.filterAccountByType(mockGameObject, SupplyTypes.SURPLUS.name);
-  //   this.shortageAccounts = this.accountService.filterAccountByType(mockGameObject, SupplyTypes.SHORTAGE.name);
-  // }
-
-
-  toIncome() {
-    this.componentView = 'income';
-  }
-
-  toTaxes()
-    :
-    void {
-    this.componentView = 'taxes'
-  }
-
-  toSolarPanels()
-    :
-    void {
-    this.componentView = 'solar panels'
-  }
-
-  toCampaign()
-    :
-    void {
-    this.componentView = 'campaigns'
-  }
-
-  toInfo()
-    :
-    void {
-    this.componentView = 'info'
-  }
-
-    onCampaignTypeSelect(campaignType: string): void {
-    this.selectedCampaignType = campaignType;
-    console.log("emitted value:", campaignType)
-    console.log(this.selectedCampaignType);
-
-  }
-
 }

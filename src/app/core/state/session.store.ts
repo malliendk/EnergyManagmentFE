@@ -19,7 +19,9 @@ export class SessionStore {
   private readonly supervisorSignal = signal<Supervisor | undefined>(undefined);
   readonly chosenSupervisor = this.supervisorSignal.asReadonly();
 
-  private readonly perkLevelsSignal = signal<Record<string, number>>({});
+  private static readonly ZERO_LEVELS: Record<string, number> = {gold: 0, popularity: 0, research: 0, grid: 0};
+
+  private readonly perkLevelsSignal = signal<Record<string, number>>({...SessionStore.ZERO_LEVELS});
   readonly perkLevels = this.perkLevelsSignal.asReadonly();
 
   chooseSupervisor(supervisor: Supervisor) {
@@ -38,6 +40,6 @@ export class SessionStore {
 
   clear() {
     this.supervisorSignal.set(undefined);
-    this.perkLevelsSignal.set({});
+    this.perkLevelsSignal.set({...SessionStore.ZERO_LEVELS});
   }
 }

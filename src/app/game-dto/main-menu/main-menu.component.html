@@ -1,39 +1,30 @@
 <div class="main-menu">
-  <button class="btn btn-outline-primary">New Game</button>
+  <button class="btn btn-outline-primary" (click)="newGame()">New Game</button>
   <button class="btn btn-outline-primary" (click)="toggleSave()">Save Game</button>
   @if (isSaveToggled) {
-    <app-modal>
+    <app-modal [showHeader]="true">
       <div modal-title>
         <p>Enter a name for your save game</p>
       </div>
       <div modal-body>
-        <input class="form-control">
-        <button type="button" class="btn btn-primary" name="gameNameInput" [(ngModel)]="gameNameInput"></button>
+        <input class="form-control" name="gameNameInput" [(ngModel)]="gameNameInput">
+        <button type="button" class="btn btn-primary mt-2" (click)="saveGame()">Save</button>
       </div>
     </app-modal>
   }
   <button class="btn btn-outline-primary" (click)="toggleLoadGame()">Load Game</button>
-  @if (isLoadGame) {
-
+  @if (errorMessage) {
+    <div class="text-danger">{{ errorMessage }}</div>
   }
-  <button>Tutorial</button>
   <div class="load-game-container">
-    @if (!isLoadGame) {
+    @if (isLoadGame) {
       <div class="d-flex flex-column justify-content-center">
-
-        @if (isSaveToggled) {
-
-        }
-
-        <button type="button" class="btn btn-outline-primary"
-                (click)="toggleLoadGame()">
-          Load game
-        </button>
-      </div>
-    } @else if (isLoadGame && saveGames) {
-      <div class="d-flex flex-column justify-content-center">
-        @for (game of saveGames; track game) {
-          <button type="button" class="btn btn-outline-danger" (click)="loadGame(game.id)"></button>
+        @for (game of saveGames; track game.saveId) {
+          <button type="button" class="btn btn-outline-danger" (click)="loadGame(game.saveId!)">
+            {{ game.name }} — {{ game.savedAt | date:'short' }}
+          </button>
+        } @empty {
+          <div>No saved games yet.</div>
         }
       </div>
     }

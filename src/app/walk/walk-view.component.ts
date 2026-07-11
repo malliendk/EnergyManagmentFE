@@ -10,9 +10,9 @@ import {
 } from '@angular/core';
 import type * as THREE from 'three';
 import {GameDTO} from '../dtos/gameDTO';
-import {GameDTOService} from '../services/game-dto.service';
+import {GameStore} from '../core/state/game.store';
 import {ViewModeService} from '../services/view-mode.service';
-import {blockShade} from '../iso/zone-shades';
+import {shadeFor} from '../iso/zone-shades';
 import {BLOCKS_PER_PARCEL, parcelOrigin} from '../iso/iso-projection';
 import {CABLE_SAG, POLE_HEIGHT} from '../services/power-network.service';
 import {
@@ -120,13 +120,13 @@ export class WalkViewComponent implements AfterViewInit, OnDestroy {
     }
   };
 
-  constructor(private gameDTOService: GameDTOService,
+  constructor(private gameStore: GameStore,
               private viewMode: ViewModeService,
               private zone: NgZone) {
   }
 
   ngAfterViewInit() {
-    this.snapshot = this.gameDTOService.getGameDTO();
+    this.snapshot = this.gameStore.getGameDTO() ?? null;
     if (!this.snapshot) {
       return;
     }
@@ -252,7 +252,7 @@ export class WalkViewComponent implements AfterViewInit, OnDestroy {
       const z0 = block.v * BLOCK_WORLD_SIZE;
       const x1 = x0 + BLOCK_WORLD_SIZE;
       const z1 = z0 + BLOCK_WORLD_SIZE;
-      color.set(blockShade(block.zoneType, block.u, block.v));
+      color.set(shadeFor(block.zoneType, block.u, block.v));
       // two CCW-from-above triangles: (x0,z0)(x0,z1)(x1,z1) and (x0,z0)(x1,z1)(x1,z0)
       const verts = [x0, z0, x0, z1, x1, z1, x0, z0, x1, z1, x1, z0];
       for (let k = 0; k < 6; k++) {

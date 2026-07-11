@@ -1,20 +1,19 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, inject} from '@angular/core';
+import {Router} from '@angular/router';
+import {DatePipe} from '@angular/common';
 import {SaveGameService} from "../../services/save-game.service";
-import {GameDTO} from "../../dtos/gameDTO";
-import {GameDTOService} from "../../services/game-dto.service";
-import {BuildingService} from "../../services/building.service";
-import {BuildingDTO} from "../../dtos/buildingDTO";
+import {GameStore} from "../../core/state/game.store";
 import {ModalComponent} from "../../components/modal/modal.component";
-import {SaveGame} from "../../dtos/saveGame";
-import {catchError, Subscription} from "rxjs";
+import {RawSaveSummaryDTO} from "../../core/api/api-types";
 import {FormsModule} from "@angular/forms";
-import {Supervisor} from "../../dtos/supervisor";
 
+/** The `/menu` route: new game, save, load. */
 @Component({
   selector: 'app-main-menu',
   imports: [
     ModalComponent,
-    FormsModule
+    FormsModule,
+    DatePipe,
   ],
   templateUrl: './main-menu.component.html',
   standalone: true,
@@ -22,67 +21,61 @@ import {Supervisor} from "../../dtos/supervisor";
 })
 export class MainMenuComponent implements OnInit {
 
-  private gameDTOSubscription = new Subscription()
+  private readonly router = inject(Router);
+  private readonly gameStore = inject(GameStore);
 
-  gameDTO!: GameDTO;
-  buildings!: BuildingDTO[];
-  saveGames!: SaveGame[];
-  existingSaveGame!: SaveGame;
-
-  gameNameInput: string = ''
+  saveGames: RawSaveSummaryDTO[] = [];
+  gameNameInput: string = '';
 
   isLoadGame: boolean = false;
   isSaveToggled: boolean = false;
+  errorMessage = '';
 
-  constructor(private saveGameService: SaveGameService,
-              private gameDTOService: GameDTOService,
-              private buildingService: BuildingService) {
+  constructor(private saveGameService: SaveGameService) {
   }
 
   ngOnInit() {
-    this.getSavedGames()
   }
 
-  loadGame(id: number) {
-    this.saveGameService.retrieveSaveGame(id).pipe(
-      catchError(err => {
-        console.log('Failed to load game', err.message())
-        throw new Error('Failed to load game', err.message())
-      }))
-      .subscribe((gameDTO: GameDTO) => {
-        this.gameDTO = gameDTO
-        this.toggleLoadGame();
-      })
+  newGame() {
+    this.router.navigate(['/']);
   }
 
-  // save(existingSaveGame?: SaveGame) {
-  //   const saveGame: SaveGame = existingSaveGame ? this.mapSaveGame(existingSaveGame) : this.mapSaveGame();
-  //   this.saveGameService.save(saveGame).subscribe(() => this.getSavedGames())
-  // }
+  loadGame(saveId: string) {
+    this.saveGameService.retrieveSaveGame(saveId).subscribe({
+      next: gameDTO => this.router.navigate(['/game', gameDTO.gameId]),
+      error: err => this.errorMessage = err?.error?.message ?? 'Failed to load game',
+    });
+  }
+
+  saveGame() {
+    const gameId = this.gameStore.getGameDTO()?.gameId;
+    if (!gameId || !this.gameNameInput.trim()) {
+      return;
+    }
+    this.saveGameService.save(gameId, this.gameNameInput).subscribe({
+      next: () => {
+        this.isSaveToggled = false;
+        this.gameNameInput = '';
+        this.getSavedGames();
+      },
+      error: err => this.errorMessage = err?.error?.message ?? 'Failed to save game',
+    });
+  }
 
   getSavedGames() {
     this.saveGameService.findAllSavedGames()
-      .subscribe((savedGames: SaveGame[]) => this.saveGames = savedGames)
+      .subscribe((savedGames: RawSaveSummaryDTO[]) => this.saveGames = savedGames)
   }
 
   toggleLoadGame() {
     this.isLoadGame = !this.isLoadGame;
-    if (!this.saveGames) {
+    if (this.isLoadGame) {
       this.getSavedGames();
-    } else {
-      this.saveGames = [];
     }
   }
 
   toggleSave() {
     this.isSaveToggled = !this.isSaveToggled;
   }
-
-  startNewGame(superVisor: Supervisor) {
-    this.gameDTOService.startGame(superVisor)
-      .subscribe(gameDTO => {
-        this.gameDTO = gameDTO
-      })
-  }
-
 }

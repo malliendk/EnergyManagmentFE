@@ -1,37 +1,33 @@
-@if (event) {
+@if (event && !armedForEvent && eventBuilding) {
   <app-modal
     [showHeader]="true"
     [customWidthClass]="modalCustomWidth"
   >
     <div modal-title>
       <button class="cancel" (click)="cancelEvent()">X</button>
-      <div class="title">{{ event.name }}</div>
+      <div class="title">{{ event.title }}</div>
     </div>
     <div modal-body>
       <p class="text-center description-font">{{ event.description }}</p>
       <div class="building-info">
-        <img class="img-thumbnail img-50" [src]="event.building!.imageUri">
-        <app-building-info></app-building-info>
+        <img class="img-thumbnail img-50" [src]="eventBuilding.imageUri">
+        <app-building-info [building]="eventBuilding"></app-building-info>
       </div>
-      <h5>Kies een perceel voor {{ event.building!.name }}</h5>
-      <div class="grid-75 d-flex justify-content-around">
-        <app-grid></app-grid>
-      </div>
+      <h5>An investor offers you a {{ eventBuilding.name }} — accept to place it on the map</h5>
       <div class="d-flex justify-content-around mt-3">
         <button
           class="btn"
           [ngClass]="{
-            'btn-warning': event.building!.price <= gameDTO.funds,
-             'btn-secondary': event.building!.price > gameDTO.funds
+            'btn-warning': eventBuilding.price <= (gameDTO?.funds ?? 0),
+             'btn-secondary': eventBuilding.price > (gameDTO?.funds ?? 0)
             }"
-          [disabled]="event.building!.price > gameDTO.funds"
-          (click)="acceptBuilding(event.building!)">
+          [disabled]="eventBuilding.price > (gameDTO?.funds ?? 0)"
+          (click)="acceptEvent()">
           <div>Accept</div>
-          <div class="funds mt-2">Prijs: {{ event.building.price }}</div>
+          <div class="funds mt-2">Price: {{ eventBuilding.price }}</div>
         </button>
-        <button class="btn btn-danger" (click)="rejectBuilding(event, gameDTO)">
+        <button class="btn btn-danger" (click)="rejectEvent()">
           <div>Reject</div>
-          <div class="popularity mt-2">Popularity Loss: {{ event.building!.popularityCost }}</div>
         </button>
       </div>
     </div>

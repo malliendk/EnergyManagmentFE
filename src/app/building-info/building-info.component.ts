@@ -3,7 +3,7 @@ import {CurrencyPipe} from "@angular/common";
 import {BuildingDTO} from "../dtos/buildingDTO";
 import {BuildingInGame} from "../dtos/buildingInGame";
 import {GameDTO} from "../dtos/gameDTO";
-import {GameDTOService} from "../services/game-dto.service";
+import {GameStore} from "../core/state/game.store";
 import {Subscription} from "rxjs";
 
 @Component({
@@ -22,7 +22,7 @@ export class BuildingInfoComponent implements OnInit {
   private subscription = new Subscription()
   gameDTO!: GameDTO
 
-  constructor(private gameDTOService: GameDTOService) {
+  constructor(private gameStore: GameStore) {
   }
 
   ngOnInit(): void {
@@ -31,7 +31,7 @@ export class BuildingInfoComponent implements OnInit {
 
   addGameDTOSubscription() {
     this.subscription.add(
-      this.gameDTOService.gameDTO$.subscribe(
+      this.gameStore.gameDTO$.subscribe(
         gameDTO => {
           this.gameDTO = gameDTO!
         }

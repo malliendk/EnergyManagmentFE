@@ -16,14 +16,23 @@ import {Tile} from '../dtos/tile';
 import {BuildingInGame} from '../dtos/buildingInGame';
 import {GRID_COLS, GRID_ROWS} from '../iso/iso-projection';
 
-function tile(id: number, zoneType: string, building?: Partial<BuildingInGame>): Tile {
+type Kind = 'Housing' | 'Commercial' | 'Grassland' | 'Sea';
+
+function tile(id: number, kind: Kind, building?: Partial<BuildingInGame>): Tile {
   return {
-    id,
-    zoneType,
-    building: building ? ({tileId: id, name: 'B', category: 'Housing', color: '#123456', ...building} as BuildingInGame) : undefined,
-    adjacencySet: undefined,
-    color: '',
-    hasPowerLine: false,
+    id, col: id % 10, row: Math.floor(id / 10),
+    terrain: kind === 'Sea' ? 'WATER' : 'GRASS',
+    waterKind: kind === 'Sea' ? 'SEA' : null,
+    zone: kind === 'Housing' ? 'HOUSING' : kind === 'Commercial' ? 'COMMERCIAL' : 'NONE',
+    owned: true, explored: true, hasBridge: false, hasPowerLine: false,
+    building: building ? ({
+      id: 20, instanceId: id, tileId: id, name: 'B', category: 'Housing', color: '#123456',
+      canBePurchased: true, description: '', energyProduction: 0, energyConsumption: 0,
+      environmentalScore: 0, goldIncome: 0, gridCapacity: 0, housing: 0, housingRequirement: 0,
+      imageUri: '', modelUrl: '', researchIncome: 0, popularityCost: 0, popularityIncome: 0,
+      price: 0, solarPanelAmount: 0, solarPanelCapacity: 0, productionScale: 1, raw: {} as any,
+      ...building,
+    } as BuildingInGame) : undefined,
   };
 }
 

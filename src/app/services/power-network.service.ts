@@ -1,6 +1,6 @@
 import {computed, inject, Injectable} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {GameDTOService} from './game-dto.service';
+import {GameStore} from '../core/state/game.store';
 import {
   BLOCKS_PER_PARCEL,
   PARCEL_COLS,
@@ -95,9 +95,9 @@ export function deriveCables(poweredTileIds: number[]): CableSegment[] {
 })
 export class PowerNetworkService {
 
-  private gameDTOService = inject(GameDTOService);
+  private gameStore = inject(GameStore);
 
-  private gameDTO = toSignal(this.gameDTOService.gameDTO$, {initialValue: null});
+  private gameDTO = toSignal(this.gameStore.gameDTO$, {initialValue: null});
 
   readonly poweredTileIds = computed(() =>
     (this.gameDTO()?.tiles ?? [])

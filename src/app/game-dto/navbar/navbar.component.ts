@@ -1,10 +1,19 @@
-import {Component, EventEmitter, OnInit, Output, inject} from '@angular/core';
+import {Component, OnInit, inject} from '@angular/core';
 import {CommonModule, CurrencyPipe} from "@angular/common";
+import {ActivatedRoute, Router} from '@angular/router';
 import {GameDTO} from "../../dtos/gameDTO";
 import {Subscription} from "rxjs";
-import {GameDTOService} from "../../services/game-dto.service";
+import {GameStore} from "../../core/state/game.store";
 import {RoadBonusService} from "../../services/road-bonus.service";
 
+/**
+ * The petite summary of the game state, always visible. Used to switch
+ * between dashboards via `@Output` + `dashboardType` string flags on the old
+ * `AppComponent`; now navigates the real router (FRONTEND_ARCHITECTURE.md
+ * §3/§10.1 — "the navbar is the town hall's executive summary, by
+ * construction"). Full navbar-stat deep-links (funds→Overview tab etc.) are
+ * F7 polish; F1 wires the three top-level destinations.
+ */
 @Component({
     selector: 'app-navbar',
     templateUrl: './navbar.component.html',
@@ -15,34 +24,36 @@ import {RoadBonusService} from "../../services/road-bonus.service";
 export class NavbarComponent implements OnInit {
 
   private gameDTOSubscription = new Subscription()
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
   gameDTO!: GameDTO;
 
   /** extra income from buildings connected to the street network */
   readonly roadBonus = inject(RoadBonusService).totals;
 
-  @Output() passViewType = new EventEmitter<{
-    viewType: string,
-    showGridLoadDashboard: boolean
-  }>();
-  @Output() passBuildingVieWType = new EventEmitter<string>();
-
-  townHallDashboard: string = 'town hall';
-  factoryDashboard: string = 'factory';
-  buildingDashboard: string = 'buildings'
-  universityDashboard: string | undefined = 'university';
-
-  isUniversityPresent: boolean = false;
-
-  constructor(private gameDTOService: GameDTOService) {}
+  constructor(private gameStore: GameStore) {}
 
   ngOnInit() {
     this.gameDTOSubscription.add(
-      this.gameDTOService.gameDTO$
+      this.gameStore.gameDTO$
         .subscribe(gameDTO => this.gameDTO = gameDTO!)
     )
   }
 
-  emitViewType(viewType: string, showGridLoadDashboard: boolean) {
-    this.passViewType.emit({viewType, showGridLoadDashboard});
+  private get gameId(): string {
+    return this.gameDTO?.gameId ?? this.route.snapshot.paramMap.get('gameId') ?? '';
+  }
+
+  goToCity() {
+    this.router.navigate(['/game', this.gameId]);
+  }
+
+  goToTownHall() {
+    this.router.navigate(['/game', this.gameId, 'townhall']);
+  }
+
+  goToPlants() {
+    this.router.navigate(['/game', this.gameId, 'plants']);
   }
 }

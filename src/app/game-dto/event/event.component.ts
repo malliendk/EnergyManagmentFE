@@ -1,17 +1,25 @@
-import {Component, Input, OnChanges, OnInit, SimpleChanges} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
+import {NgClass} from '@angular/common';
 import {Subscription} from "rxjs";
 import {ModalComponent} from "../../components/modal/modal.component";
-import {NgClass} from "@angular/common";
 import {BuildingInfoComponent} from "../../building-info/building-info.component";
-import {GridComponent} from "../../grid/grid.component";
 import {GameDTO} from "../../dtos/gameDTO";
-import {Tile} from "../../dtos/tile";
 import {BuildingDTO} from "../../dtos/buildingDTO";
-import {PurchaseService} from "../../services/purchase.service";
-import {GameDTOService} from "../../services/game-dto.service";
-import {EventDTO} from "../../dtos/eventDTO";
-import {BuildingService} from "../../services/building.service";
+import {GameStore} from "../../core/state/game.store";
+import {CatalogStore} from "../../core/state/catalog.store";
+import {PlacementService} from "../../services/placement.service";
+import {RawPendingEvent} from "../../core/api/api-types";
 
+/**
+ * The random-investor-event modal. Was entirely dark before F1 (per
+ * FRONTEND_INVENTORY.md §5: "the SSE subscription that would deliver events
+ * is entirely commented out") — now driven by `GameDTO.pendingEvent`, which
+ * arrives on every `game-update` SSE tick. There is no dedicated grid picker
+ * any more (the old `<app-grid>` is superseded by the iso map); Accept arms
+ * the offered building in `PlacementService` exactly like an ordinary
+ * purchase, so the player places it with the normal click-to-place flow on
+ * the map instead of a separate in-modal grid.
+ */
 @Component({
   selector: 'app-event',
   templateUrl: './event.component.html',
@@ -19,135 +27,72 @@ import {BuildingService} from "../../services/building.service";
   standalone: true,
   imports: [
     ModalComponent,
-    GridComponent,
     BuildingInfoComponent,
-    NgClass
+    NgClass,
   ]
 })
-export class EventComponent implements OnInit, OnChanges {
+export class EventComponent implements OnInit, OnDestroy {
 
-  private gameDTOSubscription = new Subscription()
-  private subscription: Subscription | null = null;
-  connectionError: boolean = false;
+  private subscription = new Subscription();
 
-  isModalOpen: boolean = false;
+  gameDTO?: GameDTO;
+  event: RawPendingEvent | null = null;
+  eventBuilding?: BuildingDTO;
+  /** true once Accept armed the building for map placement — hides the modal so the map is clickable */
+  armedForEvent = false;
 
-  @Input() event: EventDTO | null = null;
-  gameDTO!: GameDTO;
-  @Input() eventsInitialDelay!: number;
-  @Input() isManualKickOff: boolean = false;
-
-  tile?: Tile;
-
-  errorMessage: string | undefined
-  modalCustomWidth: string = '';
+  errorMessage: string | undefined;
+  modalCustomWidth: string = 'width-80';
   showNoGridCapacityModal: boolean = false;
 
-  private showNoFundsModal: boolean = false;
-
-  constructor(private purchaseService: PurchaseService,
-              private gameDTOService: GameDTOService,
-              private buildingService: BuildingService) {
+  constructor(private gameStore: GameStore,
+              private catalog: CatalogStore,
+              private placementService: PlacementService) {
   }
 
   ngOnInit() {
-    this.modalCustomWidth = 'width-80';
-    this.addGameDTOSubscription()
-    if (this.eventsInitialDelay !== 0) {
-      setTimeout(() => {
-        // this.subscribeToEvents();
-      }, this.eventsInitialDelay * 1000);
+    this.subscription.add(
+      this.gameStore.gameDTO$.subscribe(gameDTO => {
+        this.gameDTO = gameDTO;
+        this.event = gameDTO?.pendingEvent ?? null;
+        this.eventBuilding = this.event ? this.catalog.byId(this.event.buildingId ?? -1) : undefined;
+        if (!this.event) {
+          this.armedForEvent = false;
+        }
+      }));
+  }
+
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
+
+  /**
+   * Arms the offered building for the normal map placement flow — the modal
+   * closes (event turns falsy once armed hides it, see template) and the
+   * player clicks a parcel; `PlacementService.place()` then calls
+   * `POST /events/{eventId}/accept` with that tile in one step (the backend
+   * places the building and clears the pending event together).
+   */
+  acceptEvent() {
+    if (this.eventBuilding && this.event?.eventId != null) {
+      this.placementService.arm(this.eventBuilding, this.event.eventId);
+      this.armedForEvent = true;
     }
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['isManualKickOff'] && changes['isManualKickOff'].currentValue === true) {
-      this.kickoffEventScheduler();
+  rejectEvent() {
+    if (!this.gameDTO || this.event?.eventId == null) {
+      return;
     }
-  }
-
-  addGameDTOSubscription() {
-    this.gameDTOSubscription.add(
-      this.gameDTOService.gameDTO$
-        .subscribe(updatedDTO => this.gameDTO = updatedDTO!)
-    )
-  }
-
-  kickoffEventScheduler() {
-    console.log("timer kicked off scheduler")
-    // this.subscribeToEvents();
-  }
-
-  acceptBuilding(building: BuildingDTO) {
-    this.purchaseService.purchaseBuilding(building, this.tile!, this.gameDTO)
-      .subscribe({
-        next: (updatedDTO: GameDTO) => {
-           this.gameDTOService.setGameDTO(updatedDTO)
-        },
-        error: (error) => {
-        this.errorMessage = error.error.message
-        }
-      })
-    this.toggleEventModal();
-  }
-
-  rejectBuilding(event: EventDTO, gameDTO: GameDTO) {
-    this.purchaseService.rejectBuilding(gameDTO)
-      .subscribe({
-        next: value => this.gameDTOService.setGameDTO(value),
-        error: (error) => {
-          this.errorMessage = "Error rejecting building: " + error.error.message
-        }
-      })
-    this.toggleEventModal();
-  }
-
-  // subscribeToEvents(): void {
-  //   this.connectionError = false;
-  //   this.eventSubscription = this.gameEventsService.subscribeToBuildingEvents()
-  //     .subscribe({
-  //       next: (event: EventDTO) => {
-  //         console.log("new event recieved");
-  //         this.event = event;
-  //         this.toggleEventModal();
-  //         // this.gameEventsService.pauseBuildingEventScheduler()
-  //         //   .subscribe(() => console.log('building events paused'));
-  //       },
-  //       error: (err) => {
-  //         console.error("Error in building event stream:", err);
-  //         this.connectionError = true;
-  //         this.gameEventsService.unsubscribeFromBuildingEvents();
-  //         this.shutdownEventScheduler();
-  //       },
-  //       complete: () => {
-  //         console.log("Building event stream completed");
-  //         this.gameEventsService.unsubscribeFromBuildingEvents();
-  //         this.shutdownEventScheduler();
-  //       }
-  //     })
-  // }
-  //
-  // shutdownEventScheduler() {
-  //   this.gameEventsService.shutdownEventScheduler().subscribe();
-  // }
-
-  toggleEventModal() {
-    this.isModalOpen = !this.isModalOpen;
+    this.gameStore.rejectEvent(this.gameDTO.gameId, this.event.eventId)
+      .subscribe({error: err => this.errorMessage = err?.error?.message});
   }
 
   toggleGridCapacityModal() {
     this.showNoGridCapacityModal = !this.showNoGridCapacityModal;
   }
 
-  assignSelectedTile(tile: Tile) {
-    this.tile = tile;
-  }
-
-  toggleFundsModal() {
-    this.showNoFundsModal = !this.showNoFundsModal;
-  }
-
   cancelEvent() {
-    this.event = null;
+    this.rejectEvent();
   }
 }

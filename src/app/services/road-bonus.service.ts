@@ -1,7 +1,7 @@
 import {computed, inject, Injectable} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {Tile} from '../dtos/tile';
-import {GameDTOService} from './game-dto.service';
+import {GameStore} from '../core/state/game.store';
 import {RoadNetworkService, RoadSegment, isRoadRelevant} from './road-network.service';
 import {PARCEL_COLS} from '../iso/iso-projection';
 import {
@@ -34,7 +34,7 @@ const ZERO: RoadBonus = {goldIncome: 0, popularityIncome: 0, researchIncome: 0, 
 const BONUS_BY_NAME: Record<string, RoadBonus> = {
   'Town Hall': {goldIncome: 20, popularityIncome: 2, researchIncome: 5, environmentalScore: 2},
   'Library': {...ZERO, researchIncome: 10},
-  'Universiteit': {...ZERO, researchIncome: 20},
+  'University': {...ZERO, researchIncome: 20},
   'Swimming Pool': {...ZERO, popularityIncome: 3},
 };
 
@@ -101,10 +101,10 @@ export function computeRoadBonuses(tiles: Tile[], segments: RoadSegment[]): Road
 })
 export class RoadBonusService {
 
-  private gameDTOService = inject(GameDTOService);
+  private gameStore = inject(GameStore);
   private roadNetwork = inject(RoadNetworkService);
 
-  private gameDTO = toSignal(this.gameDTOService.gameDTO$, {initialValue: null});
+  private gameDTO = toSignal(this.gameStore.gameDTO$, {initialValue: null});
 
   readonly report = computed(() =>
     computeRoadBonuses(this.gameDTO()?.tiles ?? [], this.roadNetwork.segments()));

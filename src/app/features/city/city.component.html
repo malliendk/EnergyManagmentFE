@@ -1,0 +1,30 @@
+<div class="d-flex flex-column">
+  <app-daytime-weather></app-daytime-weather>
+  <div class="sticky-top">
+    <app-navbar></app-navbar>
+  </div>
+  <app-building-dashboard></app-building-dashboard>
+  <app-event></app-event>
+
+  @if (isVictory()) {
+    <app-modal [showHeader]="true" [headerClass]="'bg-success'">
+      <div modal-title>
+        <p>You Have Won The Game!</p>
+      </div>
+      <div modal-body>
+        <p>The inhabitants of your city are impressed by your vision</p>
+        <p>and would like you to stay as their environmental advisor.</p>
+      </div>
+    </app-modal>
+  }
+  @if (isLoss()) {
+    <app-modal [showHeader]="true" [headerClass]="'bg-danger'">
+      <div modal-title>
+        <p>Game Over</p>
+      </div>
+      <div modal-body>
+        <p>Popularity has collapsed — your city has lost confidence in your leadership.</p>
+      </div>
+    </app-modal>
+  }
+</div>

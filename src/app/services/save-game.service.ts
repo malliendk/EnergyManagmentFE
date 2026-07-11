@@ -1,34 +1,39 @@
-import {Injectable} from '@angular/core';
-import {HttpClient} from "@angular/common/http";
-import {SaveGame} from "../dtos/saveGame";
-import {Observable} from "rxjs";
-import {GameDTOService} from "./game-dto.service";
-import {GameDTO} from "../dtos/gameDTO";
+import {Injectable, inject} from '@angular/core';
+import {Observable} from 'rxjs';
+import {SavesApi} from '../core/api/saves.api';
+import {GamesApi} from '../core/api/games.api';
+import {GameDTO} from '../dtos/gameDTO';
+import {RawSaveSummaryDTO} from '../core/api/api-types';
+import {GameStore} from '../core/state/game.store';
 
+/** Thin facade over `/api/saves` + `/api/games/{id}/saves`. */
 @Injectable({
   providedIn: 'root'
 })
 export class SaveGameService {
 
-  private calculationServiceUrl: string = 'http://localhost:8080';
-  private storageServiceUrl: string = 'http://localhost:8080/save-game';
+  private readonly savesApi = inject(SavesApi);
+  private readonly gamesApi = inject(GamesApi);
+  private readonly gameStore = inject(GameStore);
 
-  constructor(private http: HttpClient,
-              private gameDTOService: GameDTOService) { }
-
-  retrieveSaveGame(id: number): Observable<GameDTO> {
-    return this.http.get<GameDTO>(`${this.storageServiceUrl}/load/${id}`);
+  findAllSavedGames(): Observable<RawSaveSummaryDTO[]> {
+    return this.savesApi.list();
   }
 
-  findAllSavedGames(): Observable<SaveGame[]> {
-    return this.http.get<SaveGame[]>(`${this.storageServiceUrl}/games`);
+  /** Loads a save and applies it to GameStore, returning the enriched GameDTO. */
+  retrieveSaveGame(saveId: string): Observable<GameDTO> {
+    return new Observable<GameDTO>(subscriber => {
+      this.savesApi.load(saveId).subscribe({
+        next: raw => {
+          subscriber.next(this.gameStore.applyRaw(raw));
+          subscriber.complete();
+        },
+        error: err => subscriber.error(err),
+      });
+    });
   }
 
-  save(saveGame: SaveGame): Observable<SaveGame> {
-    return this.http.post<SaveGame>(`${this.storageServiceUrl}/save-game`, saveGame);
-  }
-
-  updateSaveGame(saveGame: SaveGame, id: number) {
-    return this.http.put(`${this.storageServiceUrl}/save-game/${id}`, saveGame)
+  save(gameId: string, name: string) {
+    return this.gamesApi.save(gameId, {name});
   }
 }

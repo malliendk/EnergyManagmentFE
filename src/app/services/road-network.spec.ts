@@ -11,13 +11,18 @@ import {
 
 function tile(id: number, category?: string): Tile {
   return {
-    id,
-    zoneType: 'Housing',
+    id, col: id % 10, row: Math.floor(id / 10),
+    terrain: 'GRASS', waterKind: null, zone: 'HOUSING',
+    owned: true, explored: true, hasBridge: false,
     building: category
-      ? ({id: 1, tileId: id, name: 'B', category, color: ''} as BuildingInGame)
+      ? ({
+          id: 1, instanceId: id, tileId: id, name: 'B', category, color: '', canBePurchased: true,
+          description: '', energyProduction: 0, energyConsumption: 0, environmentalScore: 0,
+          goldIncome: 0, gridCapacity: 0, housing: 0, housingRequirement: 0, imageUri: '', modelUrl: '',
+          researchIncome: 0, popularityCost: 0, popularityIncome: 0, price: 0, solarPanelAmount: 0,
+          solarPanelCapacity: 0, productionScale: 1, raw: {} as any,
+        } as BuildingInGame)
       : undefined,
-    adjacencySet: undefined,
-    color: '',
     hasPowerLine: false,
   };
 }

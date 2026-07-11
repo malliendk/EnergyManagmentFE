@@ -6,8 +6,8 @@ import {BuildingDTO} from '../dtos/buildingDTO';
 import {BuildingInGame} from '../dtos/buildingInGame';
 import {GameDTO} from '../dtos/gameDTO';
 import {Tile} from '../dtos/tile';
-import {BuildingService} from '../services/building.service';
-import {GameDTOService} from '../services/game-dto.service';
+import {CatalogStore} from '../core/state/catalog.store';
+import {GameStore} from '../core/state/game.store';
 import {TileService} from '../services/tile.service';
 import {PlacementService} from '../services/placement.service';
 import {PurchaseService} from '../services/purchase.service';
@@ -77,8 +77,8 @@ export class BuildMenuComponent implements OnInit, OnDestroy {
   solarPanelAmount: number = 0;
   validationError: string = '';
 
-  constructor(private buildingService: BuildingService,
-              private gameDTOService: GameDTOService,
+  constructor(private catalog: CatalogStore,
+              private gameStore: GameStore,
               private tileService: TileService,
               private placementService: PlacementService,
               private purchaseService: PurchaseService,
@@ -93,13 +93,13 @@ export class BuildMenuComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.subscription.add(
-      this.buildingService.allBuildings$.subscribe(buildings => this.allBuildings = buildings));
+      this.catalog.allBuildings$.subscribe(buildings => this.allBuildings = buildings));
     this.subscription.add(
-      this.gameDTOService.gameDTO$.subscribe(gameDTO => this.gameDTO = gameDTO ?? undefined));
+      this.gameStore.gameDTO$.subscribe(gameDTO => this.gameDTO = gameDTO ?? undefined));
     this.subscription.add(
       this.tileService.tile$.subscribe(tile => this.selectedTile = tile));
     this.subscription.add(
-      this.buildingService.building$.subscribe(building => {
+      this.tileService.selectedBuilding$.subscribe(building => {
         this.selectedInGame = building;
         this.solarPanelAmount = building?.solarPanelAmount ?? 0;
       }));
@@ -190,7 +190,7 @@ export class BuildMenuComponent implements OnInit, OnDestroy {
 
   closeDetail() {
     this.tileService.setTile(undefined);
-    this.buildingService.setBuildingInGame(undefined);
+    this.tileService.setSelectedBuilding(undefined);
   }
 
   purchaseSolarPanels() {
@@ -216,12 +216,12 @@ export class BuildMenuComponent implements OnInit, OnDestroy {
   }
 
   private applyDetailUpdate(updatedDTO: GameDTO) {
-    this.gameDTOService.setGameDTO(updatedDTO);
+    // updatedDTO was already applied to GameStore by the purchase call itself.
     if (this.selectedTile) {
       const updatedTile = updatedDTO.tiles.find(tile => tile.id === this.selectedTile!.id);
       if (updatedTile) {
         this.tileService.setTile(updatedTile);
-        this.buildingService.setBuildingInGame(updatedTile.building);
+        this.tileService.setSelectedBuilding(updatedTile.building);
       }
     }
   }

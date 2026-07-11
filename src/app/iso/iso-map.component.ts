@@ -16,9 +16,8 @@ import {Subscription} from 'rxjs';
 import {GameDTO} from '../dtos/gameDTO';
 import {Tile} from '../dtos/tile';
 import {BuildingDTO} from '../dtos/buildingDTO';
-import {GameDTOService} from '../services/game-dto.service';
+import {GameStore} from '../core/state/game.store';
 import {TileService} from '../services/tile.service';
-import {BuildingService} from '../services/building.service';
 import {PlacementService} from '../services/placement.service';
 import {PowerNetworkService, PowerPole} from '../services/power-network.service';
 import {
@@ -45,6 +44,7 @@ import {
 } from './iso-projection';
 import {mapDefFor} from './building-catalog';
 import {blockShade} from './zone-shades';
+import {tileShadeKey} from '../dtos/tile';
 
 interface TerrainBlock {
   key: string;
@@ -104,7 +104,7 @@ export class IsoMapComponent implements OnInit, OnDestroy {
   readonly power = inject(PowerNetworkService);
   private readonly roadNetwork = inject(RoadNetworkService);
 
-  private readonly gameDTOSignal = toSignal(inject(GameDTOService).gameDTO$, {initialValue: null});
+  private readonly gameDTOSignal = toSignal(inject(GameStore).gameDTO$, {initialValue: null});
 
   /** street strips + dashed center lines, derived live from placed buildings */
   readonly roadShapes = computed(() => this.roadNetwork.segments().map(seg => ({
@@ -187,9 +187,8 @@ export class IsoMapComponent implements OnInit, OnDestroy {
   private terrainSignature = '';
   private validParcelIds = new Set<number>();
 
-  constructor(private gameDTOService: GameDTOService,
+  constructor(private gameStore: GameStore,
               private tileService: TileService,
-              private buildingService: BuildingService,
               private placementService: PlacementService,
               private cdr: ChangeDetectorRef) {
   }
@@ -197,7 +196,7 @@ export class IsoMapComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.buildSkirt();
     this.subscription.add(
-      this.gameDTOService.gameDTO$.subscribe(gameDTO => {
+      this.gameStore.gameDTO$.subscribe(gameDTO => {
         if (!gameDTO) {
           return;
         }
@@ -244,7 +243,7 @@ export class IsoMapComponent implements OnInit, OnDestroy {
   }
 
   private rebuildTerrain(tiles: Tile[]) {
-    const signature = tiles.map(tile => tile.zoneType).join('|');
+    const signature = tiles.map(tile => tileShadeKey(tile)).join('|');
     if (signature === this.terrainSignature) {
       return;
     }
@@ -260,7 +259,7 @@ export class IsoMapComponent implements OnInit, OnDestroy {
           blocks.push({
             key: `${bu},${bv}`,
             points: diamondPoints(bu, bv, 1, 1),
-            fill: blockShade(tile.zoneType, bu, bv),
+            fill: blockShade(tile, bu, bv),
           });
         }
       }
@@ -557,7 +556,7 @@ export class IsoMapComponent implements OnInit, OnDestroy {
     const tile = this.gameDTO.tiles.find(candidate => candidate.id === parcelId);
     if (tile) {
       this.tileService.setTile(tile);
-      this.buildingService.setBuildingInGame(tile.building ?? undefined);
+      this.tileService.setSelectedBuilding(tile.building ?? undefined);
     }
   }
 

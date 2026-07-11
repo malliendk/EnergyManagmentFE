@@ -1,4 +1,4 @@
-import {Tile} from '../dtos/tile';
+import {Tile, tileShadeKey} from '../dtos/tile';
 import {
   BLOCK_HALF_H,
   BLOCKS_PER_PARCEL,
@@ -9,7 +9,6 @@ import {
   parcelOrigin,
 } from '../iso/iso-projection';
 import {mapDefFor} from '../iso/building-catalog';
-import {TILE_TYPE_SEA} from '../constants/constants';
 
 /**
  * Maps the iso renderer's (u, v) block grid onto the 3D walk world:
@@ -134,9 +133,15 @@ export function placementsFor(tiles: Tile[]): BuildingPlacement3D[] {
   return tiles.map(placementFor).filter((p): p is BuildingPlacement3D => p !== null);
 }
 
-/** Parcel ids the player may not enter (shoreline blocks the sea). */
+/**
+ * Parcel ids the player may not enter (shoreline blocks the water).
+ * F1 scope only: every WATER tile blocks movement, river/lake/sea alike, with
+ * no bridge-crossing exception yet. FRONTEND_ARCHITECTURE.md §4 flags the
+ * real rewrite (block WATER except where `hasBridge === true`) as Phase F2
+ * work, once the water/bridge rendering exists to make a bridge visible.
+ */
 export function seaParcelIds(tiles: Tile[]): Set<number> {
-  return new Set(tiles.filter(tile => tile.zoneType === TILE_TYPE_SEA).map(tile => tile.id));
+  return new Set(tiles.filter(tile => tile.terrain === 'WATER').map(tile => tile.id));
 }
 
 /** True when (x, z) is on the map and not inside a sea parcel. */
@@ -164,14 +169,15 @@ export function spawnPoint(tiles: Tile[]): { x: number; z: number; yaw: number }
   return {x, z, yaw: Math.atan2(tx - x, tz - z)};
 }
 
-/** Every block of the grid with its shade — input for the merged ground mesh. */
+/** Every block of the grid with its shade key — input for the merged ground mesh. */
 export function terrainBlocks(tiles: Tile[]): { u: number; v: number; zoneType: string }[] {
   const blocks: { u: number; v: number; zoneType: string }[] = [];
   for (const tile of tiles) {
     const origin = parcelOrigin(tile.id);
+    const zoneType = tileShadeKey(tile);
     for (let du = 0; du < BLOCKS_PER_PARCEL; du++) {
       for (let dv = 0; dv < BLOCKS_PER_PARCEL; dv++) {
-        blocks.push({u: origin.u + du, v: origin.v + dv, zoneType: tile.zoneType});
+        blocks.push({u: origin.u + du, v: origin.v + dv, zoneType});
       }
     }
   }

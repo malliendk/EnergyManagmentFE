@@ -54,8 +54,14 @@ export function isRoadRelevant(tile: Tile): boolean {
 
 // ---------------------------------------------------------------- lattice
 
-const CORNER_COLS = PARCEL_COLS + 1; // 11
-const CORNER_ROWS = PARCEL_ROWS + 1; // 9
+/**
+ * Functions, not constants: PARCEL_COLS/PARCEL_ROWS are repointed at runtime
+ * by `configureGrid()` (real backend maps are 24×18 up to ~40×30, not the
+ * 10×8 fixture default) — a `const` computed once at module-eval time would
+ * freeze the lattice at the 11×9 default forever. See iso-projection.ts.
+ */
+const cornerCols = () => PARCEL_COLS + 1;
+const cornerRows = () => PARCEL_ROWS + 1;
 
 /** 'v': vertical edge between corners (cx,cy)-(cx,cy+1); 'h': (cx,cy)-(cx+1,cy) */
 export interface LatticeEdge {
@@ -65,7 +71,7 @@ export interface LatticeEdge {
 }
 
 const edgeKey = (e: LatticeEdge) => `${e.o}${e.cx},${e.cy}`;
-const cornerId = (cx: number, cy: number) => cy * CORNER_COLS + cx;
+const cornerId = (cx: number, cy: number) => cy * cornerCols() + cx;
 
 function edgeCorners(e: LatticeEdge): [number, number] {
   return e.o === 'v'
@@ -94,8 +100,8 @@ export function parcelInteriorEdges(parcelId: number): LatticeEdge[] {
 
 /** all interior lattice edges incident to a corner */
 function incidentEdges(corner: number): LatticeEdge[] {
-  const cx = corner % CORNER_COLS;
-  const cy = Math.floor(corner / CORNER_COLS);
+  const cx = corner % cornerCols();
+  const cy = Math.floor(corner / cornerCols());
   const candidates: LatticeEdge[] = [
     {o: 'v', cx, cy},
     {o: 'v', cx, cy: cy - 1},
@@ -181,7 +187,7 @@ export function deriveRoadSegments(tiles: Tile[]): RoadSegment[] {
 
 /** buildings grouped by road-connectivity (frontage edges share a corner component) */
 function computeGroups(buildings: number[], roads: Map<string, LatticeEdge>): number[][] {
-  const corners = new UnionFind(CORNER_COLS * CORNER_ROWS);
+  const corners = new UnionFind(cornerCols() * cornerRows());
   for (const e of roads.values()) {
     const [a, b] = edgeCorners(e);
     corners.union(a, b);
@@ -216,7 +222,7 @@ function computeGroups(buildings: number[], roads: Map<string, LatticeEdge>): nu
  * singleton exposes its lot corners, and the frontage pass anchors the stub.
  */
 function groupCorners(group: number[], roads: Map<string, LatticeEdge>): Set<number> {
-  const cornerUf = new UnionFind(CORNER_COLS * CORNER_ROWS);
+  const cornerUf = new UnionFind(cornerCols() * cornerRows());
   for (const e of roads.values()) {
     const [a, b] = edgeCorners(e);
     cornerUf.union(a, b);
@@ -236,7 +242,7 @@ function groupCorners(group: number[], roads: Map<string, LatticeEdge>): Set<num
     return lotCorners;
   }
   const result = new Set<number>();
-  for (let c = 0; c < CORNER_COLS * CORNER_ROWS; c++) {
+  for (let c = 0; c < cornerCols() * cornerRows(); c++) {
     if (reps.has(cornerUf.find(c))) {
       result.add(c);
     }
@@ -284,7 +290,7 @@ function connectNetwork(buildings: number[], roads: Map<string, LatticeEdge>) {
  */
 function shortestPath(sources: Set<number>, targets: Set<number>,
                       roads: Map<string, LatticeEdge>): LatticeEdge[] | null {
-  const n = CORNER_COLS * CORNER_ROWS;
+  const n = cornerCols() * cornerRows();
   const dist = new Array<number>(n).fill(Infinity);
   const via = new Array<{from: number; edge: LatticeEdge} | null>(n).fill(null);
   const deque: number[] = [];
@@ -440,9 +446,9 @@ export function deriveFootpaths(tiles: Tile[], segments: RoadSegment[],
 })
 export class RoadNetworkService {
 
-  private gameDTOService = inject(GameDTOService);
+  private gameStore = inject(GameStore);
 
-  private gameDTO = toSignal(this.gameDTOService.gameDTO$, {initialValue: null});
+  private gameDTO = toSignal(this.gameStore.gameDTO$, {initialValue: null});
 
   readonly segments = computed(() => deriveRoadSegments(this.gameDTO()?.tiles ?? []));
 }
