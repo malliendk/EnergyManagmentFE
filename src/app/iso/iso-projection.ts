@@ -17,10 +17,24 @@
  */
 
 export const BLOCKS_PER_PARCEL = 5;
-export const PARCEL_COLS = 10;
-export const PARCEL_ROWS = 8;
-export const GRID_COLS = PARCEL_COLS * BLOCKS_PER_PARCEL; // 50
-export const GRID_ROWS = PARCEL_ROWS * BLOCKS_PER_PARCEL; // 40
+
+/**
+ * Parcel grid size. Defaults to the fixture size the existing specs assume
+ * (10×8); `configureGrid()` repoints every derived constant below to the
+ * real backend map's parcel grid (`tiles` is `mapSize.cols × mapSize.rows`
+ * parcels — see FRONTEND_INVENTORY.md §10.1). Real large-map camera/culling
+ * is Phase F2's job (FRONTEND_ARCHITECTURE.md §4); this just keeps the
+ * existing renderer correct instead of clipped/misaligned on real maps,
+ * which range from 24×18 up to ~40×30.
+ *
+ * These are `let`, not `const`, so live ES-module bindings propagate the
+ * update to every importer (iso-map, walk-projection, road-network, …)
+ * without a restructuring pass.
+ */
+export let PARCEL_COLS = 10;
+export let PARCEL_ROWS = 8;
+export let GRID_COLS = PARCEL_COLS * BLOCKS_PER_PARCEL; // 50
+export let GRID_ROWS = PARCEL_ROWS * BLOCKS_PER_PARCEL; // 40
 
 export const BLOCK_HALF_W = 16;
 export const BLOCK_HALF_H = 8;
@@ -30,11 +44,26 @@ const MARGIN_TOP = 150;
 const MARGIN_SIDE = 40;
 const MARGIN_BOTTOM = 70;
 
-export const ORIGIN_X = MARGIN_SIDE + GRID_ROWS * BLOCK_HALF_W;
-export const ORIGIN_Y = MARGIN_TOP;
+export let ORIGIN_X = MARGIN_SIDE + GRID_ROWS * BLOCK_HALF_W;
+export let ORIGIN_Y = MARGIN_TOP;
 
-export const WORLD_WIDTH = (GRID_COLS + GRID_ROWS) * BLOCK_HALF_W + 2 * MARGIN_SIDE;
-export const WORLD_HEIGHT = (GRID_COLS + GRID_ROWS) * BLOCK_HALF_H + MARGIN_TOP + MARGIN_BOTTOM;
+export let WORLD_WIDTH = (GRID_COLS + GRID_ROWS) * BLOCK_HALF_W + 2 * MARGIN_SIDE;
+export let WORLD_HEIGHT = (GRID_COLS + GRID_ROWS) * BLOCK_HALF_H + MARGIN_TOP + MARGIN_BOTTOM;
+
+/** Repoints the grid to `parcelCols × parcelRows` (idempotent, cheap). */
+export function configureGrid(parcelCols: number, parcelRows: number): void {
+  if (parcelCols === PARCEL_COLS && parcelRows === PARCEL_ROWS) {
+    return;
+  }
+  PARCEL_COLS = parcelCols;
+  PARCEL_ROWS = parcelRows;
+  GRID_COLS = PARCEL_COLS * BLOCKS_PER_PARCEL;
+  GRID_ROWS = PARCEL_ROWS * BLOCKS_PER_PARCEL;
+  ORIGIN_X = MARGIN_SIDE + GRID_ROWS * BLOCK_HALF_W;
+  ORIGIN_Y = MARGIN_TOP;
+  WORLD_WIDTH = (GRID_COLS + GRID_ROWS) * BLOCK_HALF_W + 2 * MARGIN_SIDE;
+  WORLD_HEIGHT = (GRID_COLS + GRID_ROWS) * BLOCK_HALF_H + MARGIN_TOP + MARGIN_BOTTOM;
+}
 
 export interface ScreenPoint {
   x: number;

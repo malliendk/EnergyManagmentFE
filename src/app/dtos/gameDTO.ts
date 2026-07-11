@@ -1,23 +1,50 @@
-import {Supervisor} from "./supervisor";
-import {Tile} from "./tile";
+import {Tile} from './tile';
+import {District} from './district';
+import {
+  RawActiveModifier,
+  RawGameDTO,
+  RawIncomeBreakdownEntry,
+  RawPendingEvent,
+} from '../core/api/api-types';
 
+/**
+ * The live game, enriched by `GameStore` from the backend's `RawGameDTO`.
+ * Nested backend truth (`resources`/`incomes`/`energy`/`clock`/`population`)
+ * is kept as-is; flattened convenience fields mirror the OLD flat shape
+ * (`funds`, `timeOfDay`, lowercased `weatherType`, …) so the branch's
+ * existing components (navbar, daytime-weather, factory-dashboard, …) keep
+ * working with minimal changes. Always prefer the nested fields in new code.
+ */
 export interface GameDTO {
-  id: number;
-  supervisorName: string;
-  supervisor: Supervisor,
+  gameId: string;
+  mode: 'SCENARIO' | 'SANDBOX' | 'EXPLORE';
+  mapId: string;
+  status: 'RUNNING' | 'WON' | 'LOST';
+
+  // --- flattened compatibility fields (derived, see resources/incomes/clock) ---
   funds: number;
   popularity: number;
   research: number;
-  environmentalScore: number;
-  energyProduction: number;
-  energyConsumption: number;
-  gridLoad: number;
-  gridCapacity: number;
-  housing: number;
   goldIncome: number;
   popularityIncome: number;
   researchIncome: number;
-  tiles: Tile[];
+  energyProduction: number;
+  energyConsumption: number;
+  gridCapacity: number;
+  gridLoad: number;
+  housing: number;
+  /** lowercase: 'morning' | 'afternoon' | 'evening' | 'night' */
   timeOfDay: string;
-  weatherType: string
+  /** lowercase: 'sunny' | 'moderate' | 'overcast' | 'rainy' */
+  weatherType: string;
+
+  // --- nested backend truth ---
+  environmentalScore: number;
+  incomeBreakdown: RawIncomeBreakdownEntry[];
+  activeModifiers: RawActiveModifier[];
+  pendingEvent: RawPendingEvent | null | undefined;
+  districts: District[];
+  tiles: Tile[];
+
+  raw: RawGameDTO;
 }

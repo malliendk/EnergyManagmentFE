@@ -1,7 +1,7 @@
 import {computed, inject, Injectable} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {Tile} from '../dtos/tile';
-import {GameDTOService} from './game-dto.service';
+import {GameStore} from '../core/state/game.store';
 import {BLOCKS_PER_PARCEL, PARCEL_COLS, PARCEL_ROWS} from '../iso/iso-projection';
 import {
   CATEGORY_CITY_HIGHLIGHT,

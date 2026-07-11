@@ -1,30 +1,35 @@
-export interface BuildingDTO {
+import {RawBuildingDTO} from '../core/api/api-types';
 
+/**
+ * Catalog building, enriched by `CatalogStore` from the backend's
+ * `RawBuildingDTO` (id/name/category/placement/lightProfile/stats) so the
+ * branch's existing rendering/build-menu code — written against a flatter
+ * shape — keeps working unchanged. `raw` carries the untouched backend DTO
+ * for anything that needs `placement`/`stats`/`lightProfile` directly.
+ */
+export interface BuildingDTO {
   id: number;
-  /**
-   * Zone types this building may be placed on. Backend-driven placement rule;
-   * while the backend does not send it yet, the frontend derives a fallback
-   * from the category table in services/zoning.ts.
-   */
-  allowedZoneTypes?: string[];
-  canBePurchased: boolean;
+  name: string;
   category: string;
-  color: string;
   description: string;
-  energyConsumption: number;
+  /** zones this building may be placed on ("ANY" = every zone) — from placement.zones */
+  allowedZoneTypes: string[];
+  canBePurchased: boolean;
+  color: string;
+  imageUri: string;
+  modelUrl: string;
+  price: number;
   energyProduction: number;
+  energyConsumption: number;
   environmentalScore: number;
   goldIncome: number;
   gridCapacity: number;
   housing: number;
   housingRequirement: number;
-  imageUri: string;
-  modelUrl: string;
-  name: string;
   popularityCost: number;
   popularityIncome: number;
-  price: number;
   researchIncome: number;
-  solarPanelAmount: number
+  solarPanelAmount: number;
   solarPanelCapacity: number;
+  raw: RawBuildingDTO;
 }

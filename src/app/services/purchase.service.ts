@@ -1,52 +1,33 @@
-import {Injectable} from '@angular/core';
-import {Tile} from "../dtos/tile";
-import {GameDTO} from "../dtos/gameDTO";
-import {Observable} from "rxjs";
-import {BuildingInGame} from "../dtos/buildingInGame";
-import {HttpClient} from "@angular/common/http";
-import {BuildingPurchaseRequest} from "../dtos/buildingPurchaseRequest";
-import {PURCHASE_URL} from "../constants/urls";
-import {BuildingDTO} from "../dtos/buildingDTO";
-import {SolarPurchaseRequest} from "../dtos/solarPurchaseRequest";
+import {Injectable, inject} from '@angular/core';
+import {Observable} from 'rxjs';
+import {GameDTO} from '../dtos/gameDTO';
+import {BuildingDTO} from '../dtos/buildingDTO';
+import {BuildingInGame} from '../dtos/buildingInGame';
+import {Tile} from '../dtos/tile';
+import {GameStore} from '../core/state/game.store';
 
+/**
+ * Thin facade over `GameStore`'s purchase calls, kept so `PlacementService`
+ * and `build-menu` — written against the branch's original
+ * `(building, tile, gameDTO)` call shape — need no further changes beyond
+ * injecting this instead of the old URL-hardcoding service.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class PurchaseService {
 
-  constructor(private http: HttpClient) {
-  }
+  private readonly gameStore = inject(GameStore);
 
   purchaseBuilding(building: BuildingDTO, tile: Tile, gameDTO: GameDTO): Observable<GameDTO> {
-    const request: BuildingPurchaseRequest = {
-      building: building,
-      tile: tile,
-      gameDTO: gameDTO
-    }
-    return this.http.post<GameDTO>(`${PURCHASE_URL}/building`, request)
+    return this.gameStore.purchaseBuilding(gameDTO.gameId, {buildingId: building.id, tileId: tile.id});
   }
 
   purchasePowerline(tile: Tile, gameDTO: GameDTO): Observable<GameDTO> {
-    const request: BuildingPurchaseRequest = {
-      tile: tile,
-      gameDTO: gameDTO
-    }
-    return this.http.post<GameDTO>(`${PURCHASE_URL}/powerline`, request)
+    return this.gameStore.purchasePowerline(gameDTO.gameId, {tileId: tile.id});
   }
 
-  purchaseSolarPanels(solarPanelAmount: number, building: BuildingInGame, gameDTO: GameDTO): Observable<GameDTO> {
-    const request: SolarPurchaseRequest = {
-      solarPanelAmount: solarPanelAmount,
-      building: building,
-      gameDTO: gameDTO,
-    }
-    return this.http.post<GameDTO>(`${PURCHASE_URL}/solar-panels`, request)
-  }
-
-  rejectBuilding(gameDTO: GameDTO) {
-    const request: BuildingPurchaseRequest = {
-      gameDTO: gameDTO
-    }
-    return this.http.post<GameDTO>(`${PURCHASE_URL}/reject`, request)
+  purchaseSolarPanels(panels: number, building: BuildingInGame, gameDTO: GameDTO): Observable<GameDTO> {
+    return this.gameStore.purchaseSolar(gameDTO.gameId, {tileId: building.tileId, panels});
   }
 }

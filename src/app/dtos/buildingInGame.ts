@@ -1,7 +1,16 @@
-export interface BuildingInGame {
+import {RawBuildingInGame} from '../core/api/api-types';
 
+/**
+ * A placed building, enriched by `GameStore` from the backend's
+ * `RawBuildingInGame` ({instanceId, buildingId, solarPanels, productionScale})
+ * joined against the catalog, so it reads like the old rich BuildingInGame
+ * the branch's iso/walk/road-network code was written against. `id` is the
+ * catalog building id (`buildingId`), matching `BuildingDTO.id`.
+ */
+export interface BuildingInGame {
   id: number;
-  tileId: number
+  instanceId: number;
+  tileId: number;
   category: string;
   color: string;
   canBePurchased: boolean;
@@ -20,6 +29,10 @@ export interface BuildingInGame {
   popularityCost: number;
   popularityIncome: number;
   price: number;
-  solarPanelAmount: number
+  /** current installed solar panel count on this instance */
+  solarPanelAmount: number;
   solarPanelCapacity: number;
+  /** production scale [0,1] for scalable plants (coal etc.) */
+  productionScale: number;
+  raw: RawBuildingInGame;
 }

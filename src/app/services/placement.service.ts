@@ -3,11 +3,9 @@ import {BehaviorSubject, Subject} from 'rxjs';
 import {BuildingDTO} from '../dtos/buildingDTO';
 import {Tile} from '../dtos/tile';
 import {GameDTO} from '../dtos/gameDTO';
-import {BuildingService} from './building.service';
 import {PurchaseService} from './purchase.service';
-import {GameDTOService} from './game-dto.service';
 import {TileService} from './tile.service';
-import {allowedZonesFor} from './zoning';
+import {isValidPlacement} from './zoning';
 import {POWER_LINE_ID} from '../constants/constants';
 
 /**
@@ -30,9 +28,7 @@ export class PlacementService {
   error$ = this.errorSubject.asObservable();
   placed$ = this.placedSubject.asObservable();
 
-  constructor(private buildingService: BuildingService,
-              private purchaseService: PurchaseService,
-              private gameDTOService: GameDTOService,
+  constructor(private purchaseService: PurchaseService,
               private tileService: TileService) {
   }
 
@@ -58,10 +54,10 @@ export class PlacementService {
     if (building.id === POWER_LINE_ID) {
       return !tile.hasPowerLine;
     }
-    if (tile.building) {
+    if (tile.building || !tile.owned) {
       return false;
     }
-    return allowedZonesFor(building).includes(tile.zoneType);
+    return isValidPlacement(building, tile);
   }
 
   /** Parcel ids the armed building may be placed on, for map highlighting. */
@@ -96,14 +92,15 @@ export class PlacementService {
   }
 
   private applyUpdate(updatedDTO: GameDTO, tile: Tile) {
-    this.gameDTOService.setGameDTO(updatedDTO);
+    // updatedDTO was already applied to GameStore by the purchase call itself
+    // (GameStore.purchase*() calls applyRaw() internally) — just re-sync selection.
     // the placement is consumed — back to selected-in-menu, not armed
     this.armedSubject.next(undefined);
     const updatedTile = updatedDTO.tiles.find(candidate => candidate.id === tile.id);
     if (updatedTile) {
       this.placedSubject.next(updatedTile);
       this.tileService.setTile(updatedTile);
-      this.buildingService.setBuildingInGame(updatedTile.building);
+      this.tileService.setSelectedBuilding(updatedTile.building);
     }
   }
 }

@@ -1,12 +1,9 @@
 import {Injectable} from '@angular/core';
 import {Tile} from "../dtos/tile";
 import {
-  TILE_TYPE_COMMERCIAL,
-  TILE_TYPE_ENERGY_TRANSPORT,
-  TILE_TYPE_GRASSLAND,
-  TILE_TYPE_HOUSING,
-  TILE_TYPE_POWER_PLANT,
-  TILE_TYPE_SEA
+  ZONE_COMMERCIAL,
+  ZONE_HOUSING,
+  ZONE_POWER_PLANT,
 } from "../constants/constants";
 import {BuildingDTO} from "../dtos/buildingDTO";
 
@@ -57,21 +54,18 @@ export class ColorService {
   }
 
   setTileColor(tile: Tile): string {
-    switch (tile.zoneType) {
-      case TILE_TYPE_COMMERCIAL:
+    if (tile.terrain === 'WATER') {
+      return this.tileColorWater;
+    }
+    switch (tile.zone) {
+      case ZONE_COMMERCIAL:
         return this.tileColorCommercial;
-      case TILE_TYPE_ENERGY_TRANSPORT:
-        return this.tileColorEnergyTransport;
-      case TILE_TYPE_HOUSING:
+      case ZONE_HOUSING:
         return this.tileColorHousing;
-      case TILE_TYPE_POWER_PLANT:
+      case ZONE_POWER_PLANT:
         return this.tileColorCoal;
-      case TILE_TYPE_GRASSLAND:
-        return this.tileColorFields;
-      case TILE_TYPE_SEA:
-        return this.tileColorWater;
       default:
-        return '';
+        return this.tileColorFields;
     }
   }
 

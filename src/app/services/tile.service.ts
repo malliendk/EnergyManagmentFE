@@ -1,10 +1,16 @@
 import {Injectable} from '@angular/core';
-import {HttpClient} from "@angular/common/http";
-import {AdjacencySet} from "../dtos/adjacencySet";
-import {Tile} from "../dtos/tile";
-import {BehaviorSubject, Observable} from "rxjs";
-import {ColorService} from "./color.service";
+import {Tile} from '../dtos/tile';
+import {BuildingInGame} from '../dtos/buildingInGame';
+import {BehaviorSubject} from 'rxjs';
+import {ColorService} from './color.service';
 
+/**
+ * Selection state for the map: the clicked parcel, and the in-game building
+ * on it (if any) shown in the build-menu's detail panel. Local UI state only
+ * — no HTTP (the old `/adjacency-sets` lookup this service used to own is
+ * gone; the backend has no such endpoint, and nothing consumed it besides
+ * this dead code path).
+ */
 @Injectable({
   providedIn: 'root'
 })
@@ -13,18 +19,18 @@ export class TileService {
   private tileSubject = new BehaviorSubject<Tile | undefined>(undefined)
   public tile$ = this.tileSubject.asObservable()
 
-  adjacencyURL: string = "http://localhost:8080/adjacency-sets"
+  private selectedBuildingSubject = new BehaviorSubject<BuildingInGame | undefined>(undefined);
+  public selectedBuilding$ = this.selectedBuildingSubject.asObservable();
 
-  constructor(private http: HttpClient,
-              private colorService: ColorService) {
+  constructor(private colorService: ColorService) {
   }
 
   setTile(tile: Tile | undefined): void {
     this.tileSubject.next(tile);
   }
 
-  findAllAdjacencySets(): Observable<AdjacencySet[]> {
-    return this.http.get<AdjacencySet[]>(this.adjacencyURL);
+  setSelectedBuilding(building: BuildingInGame | undefined): void {
+    this.selectedBuildingSubject.next(building);
   }
 
   setTileColor(tile: Tile): string {
@@ -36,4 +42,3 @@ export class TileService {
       .join(' ');
   }
 }
-
