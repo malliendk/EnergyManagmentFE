@@ -121,6 +121,8 @@ export class GameStore {
       incomeBreakdown: incomes.breakdown ?? [],
       activeModifiers: raw.activeModifiers ?? [],
       pendingEvent: raw.pendingEvent,
+      eventsExhausted: raw.eventsExhausted ?? false,
+      difficulty: raw.difficulty,
       districts: raw.districts ?? [],
       tiles: (raw.tiles ?? []).map(t => this.enrichTile(t)),
       raw,
@@ -210,6 +212,10 @@ export class GameStore {
 
   rejectEvent(gameId: string, eventId: number): Observable<GameDTO> {
     return this.api.rejectEvent(gameId, eventId).pipe(map(raw => this.applyRaw(raw)));
+  }
+
+  startResearch(gameId: string, techId: string): Observable<GameDTO> {
+    return this.api.startResearch(gameId, techId).pipe(map(raw => this.applyRaw(raw)));
   }
 
   buyLand(gameId: string, tileIds: number[]): Observable<GameDTO> {

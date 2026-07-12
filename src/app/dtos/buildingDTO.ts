@@ -15,6 +15,8 @@ export interface BuildingDTO {
   /** zones this building may be placed on ("ANY" = every zone) — from placement.zones */
   allowedZoneTypes: string[];
   canBePurchased: boolean;
+  /** catalog tech id gating this building (e.g. the Laboratory requires "engineering-basics"), or undefined if ungated. */
+  requiresTech?: string;
   color: string;
   imageUri: string;
   modelUrl: string;

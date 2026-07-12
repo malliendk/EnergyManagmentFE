@@ -2,12 +2,18 @@
   <div class="outer-leaflet p-3">
     @if (gameDTO) {
       <h4 class="text-center">Overview</h4>
+      @if (gameDTO.difficulty) {
+        <p class="text-center difficulty-badge">Difficulty: {{ gameDTO.difficulty }}</p>
+      }
       <div class="d-flex justify-content-around flex-wrap mb-3">
         <div class="funds inner-box-items border-10">Funds: {{ gameDTO.funds | currency: 'EUR' }}</div>
         <div class="popularity inner-box-items">Popularity: {{ gameDTO.popularity }}</div>
         <div class="research inner-box-items">Research: {{ gameDTO.research }}</div>
         <div class="environmental-score inner-box-items">Climate score: {{ gameDTO.environmentalScore }}</div>
       </div>
+      @if (gameDTO.eventsExhausted) {
+        <p class="text-center events-exhausted-note">No more investor proposals will arrive this game.</p>
+      }
 
       <h5 class="text-center">Income breakdown</h5>
       <table class="table">

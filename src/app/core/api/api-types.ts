@@ -27,6 +27,10 @@ export type RawSaveSummaryDTO = components['schemas']['SaveSummaryDTO'];
 export type RawCitizenDTO = components['schemas']['CitizenDTO'];
 export type RawBuildingStats = components['schemas']['BuildingStats'];
 export type RawPlacement = components['schemas']['Placement'];
+export type RawTechDTO = components['schemas']['TechDTO'];
+export type RawAchievementDTO = components['schemas']['AchievementDTO'];
+export type RawResearchDTO = components['schemas']['ResearchDTO'];
+export type RawActiveResearch = components['schemas']['ActiveResearch'];
 
 export type CreateGameRequest = components['schemas']['CreateGameRequest'];
 export type BuildingPurchaseRequest = components['schemas']['BuildingPurchaseRequest'];

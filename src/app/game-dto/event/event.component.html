@@ -8,6 +8,9 @@
       <div class="title">{{ event.title }}</div>
     </div>
     <div modal-body>
+      @if (remainingLabel) {
+        <p class="text-center countdown">Expires in ~{{ remainingLabel }}</p>
+      }
       <p class="text-center description-font">{{ event.description }}</p>
       <div class="building-info">
         <img class="img-thumbnail img-50" [src]="eventBuilding.imageUri">
@@ -31,15 +34,18 @@
         </button>
       </div>
     </div>
-    @if (showNoGridCapacityModal) {
+    @if (showErrorModal) {
       <app-modal
         [showHeader]="true"
         [headerClass]="'bg-danger'">
         <div modal-body class="d-flex flex-column align-items-center">
           <p>{{ errorMessage }}</p>
-          <button class="btn btn-outline-primary" (click)="toggleGridCapacityModal()">Close</button>
+          <button class="btn btn-outline-primary" (click)="closeErrorModal()">Close</button>
         </div>
       </app-modal>
     }
   </app-modal>
+}
+@if (!event && gameDTO?.eventsExhausted) {
+  <div class="events-exhausted-note">No more investor proposals will arrive this game.</div>
 }

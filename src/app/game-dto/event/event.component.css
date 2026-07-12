@@ -1,3 +1,20 @@
+/* Minimal, functional styling only — the visual pass on this modal is owned by a separate
+   design branch (see event.component.ts header comment); these two rules just keep the new
+   countdown/exhausted-note bindings legible until that lands. */
+.countdown {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b45309;
+  margin-bottom: 0.5em;
+}
+
+.events-exhausted-note {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6b7280;
+  padding: 4px 8px;
+}
+
 .title {
   font-size: 1rem;
   color: #5a4a2d;

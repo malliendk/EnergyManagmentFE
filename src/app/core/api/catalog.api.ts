@@ -2,9 +2,9 @@ import {inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {API_BASE_URL} from '../config/api-base-url';
-import {RawBuildingDTO, RawSupervisorDTO} from './api-types';
+import {RawAchievementDTO, RawBuildingDTO, RawSupervisorDTO, RawTechDTO} from './api-types';
 
-/** `/api/catalog/*` — static game-content lookups (buildings, supervisors). */
+/** `/api/catalog/*` — static game-content lookups (buildings, supervisors, techs, achievements). */
 @Injectable({providedIn: 'root'})
 export class CatalogApi {
 
@@ -17,5 +17,13 @@ export class CatalogApi {
 
   supervisors(): Observable<RawSupervisorDTO[]> {
     return this.http.get<RawSupervisorDTO[]>(`${this.base}/catalog/supervisors`);
+  }
+
+  techs(): Observable<RawTechDTO[]> {
+    return this.http.get<RawTechDTO[]>(`${this.base}/catalog/techs`);
+  }
+
+  achievements(): Observable<RawAchievementDTO[]> {
+    return this.http.get<RawAchievementDTO[]>(`${this.base}/catalog/achievements`);
   }
 }

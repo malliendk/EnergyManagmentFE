@@ -1,3 +1,18 @@
+/* Minimal, functional only — see EVENTS_AND_BALANCE_REVIEW.md a.3/§d; the visual pass on this
+   dashboard is separate scope. */
+.difficulty-badge {
+  font-size: 0.8rem;
+  color: #49311d;
+  font-weight: 600;
+  margin-bottom: 0.5em;
+}
+
+.events-exhausted-note {
+  font-size: 0.85rem;
+  color: #6b4a1f;
+  font-style: italic;
+}
+
 .dashboard-container {
   display: flex;
   justify-content: center;

@@ -43,6 +43,9 @@ export interface GameDTO {
   incomeBreakdown: RawIncomeBreakdownEntry[];
   activeModifiers: RawActiveModifier[];
   pendingEvent: RawPendingEvent | null | undefined;
+  /** true once this game's per-game investor-event pool is drained and no offer is open — see EVENTS_AND_BALANCE_REVIEW.md (a.3). */
+  eventsExhausted: boolean;
+  difficulty: RawGameDTO['difficulty'];
   districts: District[];
   tiles: Tile[];
 

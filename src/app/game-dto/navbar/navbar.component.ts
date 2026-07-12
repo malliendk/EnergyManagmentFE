@@ -56,4 +56,12 @@ export class NavbarComponent implements OnInit {
   goToPlants() {
     this.router.navigate(['/game', this.gameId, 'plants']);
   }
+
+  goToResearch() {
+    this.router.navigate(['/game', this.gameId, 'research']);
+  }
+
+  goToAchievements() {
+    this.router.navigate(['/game', this.gameId, 'achievements']);
+  }
 }
