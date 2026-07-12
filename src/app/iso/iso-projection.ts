@@ -169,3 +169,51 @@ export function stampBox(
 export function depthKey(anchorU: number, anchorV: number, w: number, d: number): number {
   return (anchorU + w + anchorV + d) * 1000 + anchorU;
 }
+
+/** Axis-aligned block-space window (Phase F2 camera/culling, §4). */
+export interface BlockWindow {
+  u0: number;
+  v0: number;
+  u1: number;
+  v1: number;
+}
+
+/**
+ * Block-space window covering an SVG viewBox rectangle, expanded by `margin`
+ * blocks and clamped to the current grid. Large maps (24×18 up to ~40×30 per
+ * FRONTEND_ARCHITECTURE.md §4) generate far more terrain blocks/sprites than
+ * are ever on screen at once; every render pipeline in iso-map filters
+ * through this window before emitting SVG so pan/zoom stays cheap regardless
+ * of total map size. The four viewBox corners are unprojected (an isometric
+ * viewport is a diamond in block space, not an axis-aligned rectangle) and
+ * bounded — this over-includes some off-screen blocks near the diamond's
+ * corners, which is the right trade: a small render surplus beats visible
+ * pop-in at the edges.
+ */
+export function visibleBlockWindow(
+  viewX: number,
+  viewY: number,
+  viewW: number,
+  viewH: number,
+  margin: number = 3,
+): BlockWindow {
+  const corners = [
+    unproject(viewX, viewY),
+    unproject(viewX + viewW, viewY),
+    unproject(viewX, viewY + viewH),
+    unproject(viewX + viewW, viewY + viewH),
+  ];
+  const us = corners.map(c => c.u);
+  const vs = corners.map(c => c.v);
+  return {
+    u0: Math.max(0, Math.floor(Math.min(...us) - margin)),
+    v0: Math.max(0, Math.floor(Math.min(...vs) - margin)),
+    u1: Math.min(GRID_COLS, Math.ceil(Math.max(...us) + margin)),
+    v1: Math.min(GRID_ROWS, Math.ceil(Math.max(...vs) + margin)),
+  };
+}
+
+/** True when a w×d footprint at (u, v) intersects a block window. */
+export function windowIntersects(window: BlockWindow, u: number, v: number, w: number, d: number): boolean {
+  return u + w > window.u0 && u < window.u1 && v + d > window.v0 && v < window.v1;
+}

@@ -1,140 +1,103 @@
+/* The navbar is the town hall's executive summary (FRONTEND_ARCHITECTURE.md
+   §10.1) — restyled as a slim instrument strip on the shared token system,
+   each stat group a click-target deep-linking into its dashboard. */
+
 .navbar-custom {
   position: sticky !important;
   top: 0;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  width: 100vw;
-  padding: 0.3em;
-  background-color: #191970;
-  box-shadow: 1px 1px 10px 1px;
+  width: 100%;
+  padding: 0.4em 1em;
+  background: linear-gradient(180deg, var(--panel-800) 0%, var(--ink-950) 100%);
+  border-bottom: 2px solid var(--brass-600);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
   z-index: 1000;
 }
 
-.nav-demo-items:hover {
-  cursor: pointer;
+.nav-links {
+  display: flex;
 }
 
-.view-type-buttons {
-  display: flex;
-  justify-content: start;
-  align-items: center;
-  width: 200px;
-  height: auto;
+.nav-demo-items {
+  padding: 0.9em 1.3em;
+  color: var(--paper-100);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.nav-demo-items:hover {
+  color: var(--brass-400);
+  border-bottom-color: var(--brass-400);
 }
 
 .stats {
   display: flex;
-  justify-content: space-around;
   align-items: center;
-  width: 70%;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.gradient-box {
-  width: 200px;
-  height: 200px;
-  position: relative;
-  overflow: hidden;
-}
-
-@media screen and (max-width: 1999px) {
-
-  .nav-demo-items {
-    padding: 1.5vh 1.5em;
-    color: white;
-    text-align: center;
-    text-decoration: none;
-  }
-
-  .grid-load {
-    margin-right: 3em;
-  }
-
-  .w-30 {
-    width: 30%;
-  }
-
-  .w-35 {
-    width: 35%;
-  }
-
-  .btn {
-    display: flex;
-    align-items: center;
-    height: 2em;
-    color: black;
-    border-radius: 15px;
-    border: 3px groove;
-    font-size: smaller;
-  }
-}
-
-@media screen and (min-width: 2000px) {
-
-  .nav-demo-items {
-    padding: 0.75em 1.5em;
-    color: white;
-    text-align: center;
-    font-size: 105%;
-    text-decoration: none;
-  }
-
-  .btn {
-    display: flex;
-    align-items: center;
-    height: 1em;
-    color: black;
-    border-radius: 15px;
-    border: 3px groove;
-    font-size: smaller;
-  }
-}
-
-.btn-secondary {
-  background-color: ghostwhite;
-  border-color: #cccccc;
-}
-
-.btn-gold {
-  margin-left: 5px;
-  background-color: gold;
-  border-color: gold;
-}
-
-.button-group {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 10px;
-}
-
-.science-score {
+.stat-group {
   display: flex;
   align-items: center;
-  margin-right: 20px;
+  gap: 4px;
+  cursor: pointer;
+  padding: 2px 2px;
+  border-radius: var(--radius-sm);
+  transition: background 120ms ease;
 }
 
-.score {
-  font-weight: bold;
-  font-size: 16px;
+.stat-group:hover {
+  background: rgba(255, 255, 255, 0.05);
 }
 
+.nav-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
 
+.nav-chip-delta {
+  opacity: 0.85;
+  font-size: 0.74rem;
+  padding: 3px 7px;
+}
+
+.science-icon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+}
 
 .housing-icon-2d {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   position: relative;
-  margin-right: 6px;
+  display: inline-block;
 }
 
 .housing-icon-2d::before {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 4px;
-  width: 12px;
-  height: 10px;
-  background-color: #555;
-  border: 2px solid #333;
+  left: 3px;
+  width: 11px;
+  height: 9px;
+  background-color: var(--paper-100);
+  border: 1.5px solid var(--ink-950);
   box-sizing: border-box;
 }
 
@@ -143,63 +106,44 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 20px;
-  height: 12px;
+  width: 18px;
+  height: 11px;
   clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-  background-color: #777;
-  border: 2px solid #333;
+  background-color: var(--paper-dim);
+  border: 1.5px solid var(--ink-950);
   box-sizing: border-box;
 }
 
-.housing-icon-3d {
-  width: 24px;
-  height: 20px;
-  position: relative;
-  margin-right: 6px;
+.lightning-bolt {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
 }
-
-.housing-icon-3d::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 6px;
-  width: 14px;
-  height: 10px;
-  background-color: #666;
-  border: 2px solid #333;
-  transform: skewX(-15deg);
-  box-sizing: border-box;
-}
-
-.housing-icon-3d::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 24px;
-  height: 12px;
-  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
-  background-color: #888;
-  border: 2px solid #333;
-  transform: skewX(-15deg);
-  box-sizing: border-box;
-}
-
-
 
 .road-bonus {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-left: 4px;
-  padding: 3px 8px;
-  font-family: sans-serif;
-  font-weight: bold;
-  font-size: 80%;
-  color: #6d4f1c;
-  background: linear-gradient(180deg, #fff3cd, #ffe9a8);
-  border: 2px ridge #caa64a;
-  border-radius: 10px;
+  padding: 2px 8px;
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: 0.7rem;
+  color: var(--brass-400);
+  background: rgba(217, 174, 92, 0.12);
+  border: 1px solid var(--brass-600);
+  border-radius: 999px;
   white-space: nowrap;
   cursor: help;
+}
+
+@media screen and (max-width: 1400px) {
+  .nav-demo-items {
+    padding: 0.7em 0.9em;
+    font-size: 0.78rem;
+  }
+
+  .nav-chip {
+    font-size: 0.74rem;
+    padding: 3px 8px;
+  }
 }

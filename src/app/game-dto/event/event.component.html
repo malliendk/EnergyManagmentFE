@@ -3,33 +3,68 @@
     [showHeader]="true"
     [customWidthClass]="modalCustomWidth"
   >
-    <div modal-title>
-      <button class="cancel" (click)="cancelEvent()">X</button>
+    <div modal-title class="event-title-block">
+      <span class="event-eyebrow">Investor offer &mdash; incoming transmission</span>
       <div class="title">{{ event.title }}</div>
+      <button class="cancel" (click)="cancelEvent()" title="Decline and close">&times;</button>
     </div>
     <div modal-body>
-      <p class="text-center description-font">{{ event.description }}</p>
+      <p class="description-font">{{ event.description }}</p>
+
       <div class="building-info">
-        <img class="img-thumbnail img-50" [src]="eventBuilding.imageUri">
-        <app-building-info [building]="eventBuilding"></app-building-info>
+        <div class="building-portrait">
+          <img class="portrait-image" [src]="eventBuilding.imageUri" [alt]="eventBuilding.name">
+          <div class="portrait-caption">{{ eventBuilding.name }}</div>
+        </div>
+        <div class="building-readout">
+          <app-building-info [building]="eventBuilding"></app-building-info>
+        </div>
       </div>
-      <h5>An investor offers you a {{ eventBuilding.name }} — accept to place it on the map</h5>
-      <div class="d-flex justify-content-around mt-3">
+
+      <h5 class="offer-line">
+        An investor offers you a <strong>{{ eventBuilding.name }}</strong> &mdash; accept to place it on the map
+      </h5>
+
+      <div class="callout-row">
+        <div class="stat-tile signal-brass">
+          <span class="stat-label">Price</span>
+          <span class="stat-value">{{ eventBuilding.price | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+        </div>
+        @if (eventBuilding.gridCapacity) {
+          <div class="stat-tile signal-cyan">
+            <span class="stat-label">Grid capacity</span>
+            <span class="stat-value">{{ eventBuilding.gridCapacity }}</span>
+          </div>
+        }
+        @if (eventBuilding.popularityIncome < 0) {
+          <div class="stat-tile signal-red">
+            <span class="stat-label">Popularity penalty</span>
+            <span class="stat-value">{{ eventBuilding.popularityIncome }}</span>
+          </div>
+        } @else if (eventBuilding.popularityIncome > 0) {
+          <div class="stat-tile signal-violet">
+            <span class="stat-label">Popularity</span>
+            <span class="stat-value">+{{ eventBuilding.popularityIncome }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="decision-row">
         <button
-          class="btn"
-          [ngClass]="{
-            'btn-warning': eventBuilding.price <= (gameDTO?.funds ?? 0),
-             'btn-secondary': eventBuilding.price > (gameDTO?.funds ?? 0)
-            }"
+          class="btn-accept decision-btn"
           [disabled]="eventBuilding.price > (gameDTO?.funds ?? 0)"
           (click)="acceptEvent()">
-          <div>Accept</div>
-          <div class="funds mt-2">Price: {{ eventBuilding.price }}</div>
+          <div class="decision-label">Accept offer</div>
+          <div class="decision-sub">{{ eventBuilding.price | currency: 'EUR' : 'symbol' : '1.0-0' }}</div>
         </button>
-        <button class="btn btn-danger" (click)="rejectEvent()">
-          <div>Reject</div>
+        <button class="btn-reject decision-btn" (click)="rejectEvent()">
+          <div class="decision-label">Reject offer</div>
+          <div class="decision-sub">No cost, no building</div>
         </button>
       </div>
+      @if (eventBuilding.price > (gameDTO?.funds ?? 0)) {
+        <p class="insufficient-note">Not enough funds to accept this offer.</p>
+      }
     </div>
     @if (showNoGridCapacityModal) {
       <app-modal
@@ -37,7 +72,7 @@
         [headerClass]="'bg-danger'">
         <div modal-body class="d-flex flex-column align-items-center">
           <p>{{ errorMessage }}</p>
-          <button class="btn btn-outline-primary" (click)="toggleGridCapacityModal()">Close</button>
+          <button class="btn-steel" (click)="toggleGridCapacityModal()">Close</button>
         </div>
       </app-modal>
     }

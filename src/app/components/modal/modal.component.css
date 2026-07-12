@@ -1,3 +1,8 @@
+/* Base modal shell. Colors/border/clip-path now live in the shared
+   .modal / .modal-content token rules (styles.css) so every app-modal
+   instance (event offers, confirmations, victory/defeat, save dialogs)
+   draws from the same control-room system; this file only keeps the
+   layout mechanics that are specific to this component. */
 .modal {
   display: block;
   position: fixed;
@@ -6,13 +11,6 @@
   top: 0;
   width: 100vw;
   height: 100%;
-  background-color: rgb(168, 168, 168, 0.4);
-}
-
-.modal-content {
-  background-color: white;
-  border-width: 2px;
-  border-color: #aaaaaa;
 }
 
 .hide {
@@ -24,7 +22,7 @@
 }
 
 .close {
-  color: #aaa;
+  color: var(--paper-dim);
   float: right;
   font-size: 28px;
   font-weight: bold;
@@ -32,7 +30,7 @@
 
 .close:hover,
 .close:focus {
-  color: black;
+  color: var(--paper-100);
   text-decoration: none;
   cursor: pointer;
 }

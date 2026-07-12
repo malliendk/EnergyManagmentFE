@@ -1,5 +1,4 @@
 import {Component, EventEmitter, Input, OnInit, Output, inject} from '@angular/core';
-import {NgClass} from "@angular/common";
 import {PerkViewComponent} from "../../components/perk-view/perk-view.component";
 import {GameDTO} from "../../dtos/gameDTO";
 import {Supervisor} from "../../dtos/supervisor";
@@ -25,7 +24,6 @@ import {SessionStore} from "../../core/state/session.store";
   templateUrl: './supervisor.component.html',
   styleUrls: ['./supervisor.component.css'],
   imports: [
-    NgClass,
     PerkViewComponent
   ],
   standalone: true
@@ -78,8 +76,16 @@ export class SupervisorComponent implements OnInit {
     this.passSupervisor.emit(supervisor);
   }
 
-  getSelected(supervisorId: number) {
-    return this.supervisor && supervisorId === this.supervisor.id ? 'selected' : '';
+  isSelected(supervisorId: number): boolean {
+    return !!this.supervisor && supervisorId === this.supervisor.id;
+  }
+
+  /** Two-letter monogram for the ID-badge placeholder (no portrait art in the catalog yet). */
+  initials(name: string | undefined): string {
+    if (!name) {
+      return '?';
+    }
+    return name.trim().split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase();
   }
 
   /** perk-view emits {cost, level, variableName} — variableName maps back to a perk key. */

@@ -1,204 +1,192 @@
+/* Power-plant control room. The "beloved" big red confirm button (per
+   FRONTEND_ARCHITECTURE.md §10.4) is kept as the literal centerpiece — only
+   its surrounding chrome is restyled onto the shared control-room tokens. */
+
 .factory-display {
   display: flex;
   justify-content: center;
-  align-items: flex-end;
-  height: 85.5vh;
-  width: 92.5vw;
-  margin: 2em;
-  padding: 0 1rem;
-  border: 1px solid black;
+  align-items: center;
+  min-height: calc(100vh - 70px);
+  width: 100%;
+  padding: 3vh 2vw;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  box-shadow: 1px 1px 10px 3px;
+  position: relative;
+}
+
+.factory-display::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(9, 13, 18, 0.72), rgba(9, 13, 18, 0.85));
 }
 
 .factory-panel {
-  display: flex;
-  height: 70vh;
-  width: 60vw;
-  margin: 4em;
-  border: 5px ridge;
-  box-shadow: 2px 2px 5px 3px #454545;
-  border-radius: 25px;
-}
-
-.factory-panel-right {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  width: min(1080px, 100%);
+}
+
+.factory-header {
   align-items: center;
-  width: 25%;
-  background-image: linear-gradient(90deg, #7c7c7c, ghostwhite, #8e8e8e);
 }
 
-.factory-panel-center {
-  width: 50%;
-}
-
-.factory-panel-center > div:nth-of-type(1) {
-  height: 70%;
-  background-color: transparent;
+.factory-body {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  padding: 24px 20px 28px;
+  gap: 18px;
 }
 
-.factory-panel-center > div:nth-of-type(2) {
-  height: 30%;
-  background-image: linear-gradient(90deg, #7c7c7c, ghostwhite, #8e8e8e);
-}
-
+.factory-panel-right,
 .factory-panel-left {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
+  gap: 10px;
   width: 25%;
-  background-image: linear-gradient(90deg, #7c7c7c, ghostwhite, #8e8e8e);
+  padding: 14px 10px;
+  background: linear-gradient(180deg, var(--panel-700), var(--panel-800));
+  border: 1px solid var(--steel-500);
+  border-radius: var(--radius-md);
 }
 
-.button-container {
-  height: 140px;
+.gauge-label {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.gauge-readout {
   width: 100%;
-  display: flex;
-  justify-content: center;
   align-items: center;
-  border: 5px ridge;
-  box-shadow: 2px 2px 5px 3px #454545;
-  border-radius: 25px;
-  background-image: conic-gradient(#7c7c7c, ghostwhite, #8e8e8e, ghostwhite, #7c7c7c, ghostwhite, #7c7c7c);
-  z-index: 0.5;
+  text-align: center;
 }
 
-.card {
-  display: flex;
-  flex-direction: row;
-  height: 45%;
-  width: 45%;
-  background-color: lightgrey;
-  border: 7px ridge silver;
-  box-shadow: 1px 1px 10px 5px;
-}
-
-.factory-image {
-  width: 400px;
+.factory-panel-center {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 50%;
+  gap: 14px;
 }
 
-.factory-stats {
-  width: 100px;
+.lever-bay {
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
-  align-items: center; /* Center horizontally */
-  text-align: center; /* Ensure text is centered */
-  padding-left: 3.3em;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 0 10px;
 }
 
-.card-img-top {
-  padding: 5% 5% 5% 5%;
-  border-radius: 70px;
+.lever-caption {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.controls-bay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(180deg, var(--panel-700), var(--panel-800));
+  border: 1px solid var(--steel-500);
+  border-radius: var(--radius-md);
+}
+
+.cost-readout {
+  align-items: center;
+  text-align: center;
 }
 
 .slider-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 20%;
-  width: auto;
-  background-color: lightgrey;
-  border: 5px ridge;
-  box-shadow: 2px 2px 10px;
-  border-radius: 15px;
-
+  width: 100%;
+  padding: 10px;
+  background: var(--ink-950);
+  border: 1px solid var(--steel-500);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
 .slider {
   appearance: none;
-  height: 1.5vh;
-  width: 20vw;
-  background: linear-gradient(
-    silver, #818181 50%, silver);
-  box-shadow: 1px 1px 5px;
-  border: 1px solid grey;
+  height: 6px;
+  width: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--brass-600), var(--brass-400));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .slider::-webkit-slider-thumb {
   appearance: none;
-  height: 5vh;
-  width: 2.5vw;
-  background:
-    conic-gradient(	#4b4b4b 10deg, #777 45deg, #9f9f9f 105deg,
-    rgba(101, 101, 101, 0.99) 140deg, #AAA 185deg, #666 210deg, #999 245deg, #777 285deg, #4b4b4b),
-    radial-gradient(#9c9c9c, #444 45%, #555 50%, #222 55%, rgba(140, 120, 83, 0.99) 57.5%, gold 100%);
-  background-blend-mode: overlay;
-  cursor: pointer;
-  box-shadow: 1px 1px 5px 1px;
+  height: 22px;
+  width: 22px;
   border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0dfb0, var(--brass-400) 55%, var(--brass-600) 100%);
+  border: 1px solid var(--brass-600);
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
+.slider::-moz-range-thumb {
+  height: 22px;
+  width: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0dfb0, var(--brass-400) 55%, var(--brass-600) 100%);
+  border: 1px solid var(--brass-600);
+  cursor: pointer;
+}
+
+/* -------------------------------------------------------- the big button */
+
+.button-container {
+  height: 140px;
+  width: 140px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 4px solid var(--steel-500);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.05);
+  background: radial-gradient(circle at 50% 40%, var(--panel-650) 0%, var(--panel-800) 75%);
+}
 
 .red-button {
-  height: 70px;
-  width: 80px;
+  height: 84px;
+  width: 84px;
   border-radius: 50%;
-  background-image: radial-gradient(circle, #e1200f, #A10E0E 70%); /* Maintained radial gradient */
-  border: 4px dotted #c3250b;
-  box-shadow:
-    1px 1px 2px 1px ;
-  cursor: pointer;  /* Cursor indicates button */
-  outline: none;  /* Remove focus border on click */
-  transition: all 0.1s ease;  /* Smooth transition for interactions */
+  background-image: radial-gradient(circle at 35% 30%, #ff5f4d, #e1200f 55%, #8c0c07 100%);
+  border: 4px solid #7a0d06;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  outline: none;
+  transition: all 0.1s ease;
+}
+
+.red-button:hover {
+  filter: brightness(1.08);
 }
 
 .red-button:active {
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.3),  /* Less intense outer shadow when pressed */
-    0 1px 2px #8B0C0C inset;  /* Less intense and smaller inset shadow when pressed */
-  transform: translateY(2px);  /* Simulate button being pressed */
-}
-
-
-.funds {
-  font-weight: bold;
-  font-family: sans-serif;
-  color: goldenrod;
-  background: linear-gradient(to bottom, #fffde7, #fff9c4);
-  border-radius: 10px;
-  box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.2);
-  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.2);
-  margin-top: 5px;
-  font-size: 16px;
-  letter-spacing: 0.5px;
-}
-
-.cost-label {
-  text-align: center;
-  margin-top: 10px;
-  font-weight: bold;
-  font-family: 'Arial Narrow', sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #333;
-  text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.5);
-}
-
-.cost-label div {
-  padding: 2px 0;
-  font-size: 14px;
-}
-
-
-.grid-load {
-  background: linear-gradient(to bottom, #fff3e0, #ffdbb2);
-  padding: 0.75em;
-}
-
-.environmental-score {
-  background: linear-gradient(to bottom, #e8f5e9, #b0e3b1);
-  padding: 0.5em;
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 1px 2px #8B0C0C inset;
+  transform: translateY(2px);
 }
 
 .disabled {
@@ -208,23 +196,40 @@
 
 .cells-grid {
   display: flex;
-  height: 300px;
+  height: 220px;
+  gap: 2px;
 }
 
 .cell {
   min-height: 3px;
-  min-width: 50px;
-  margin-top: 1px;
-  border-radius: 10%;
-  background-color: grey;
+  min-width: 22px;
+  border-radius: 2px;
+  background-color: var(--panel-650);
+  border: 1px solid rgba(0, 0, 0, 0.3);
 }
 
 .green {
-  background-color: green;
+  background-color: var(--signal-green);
+  box-shadow: 0 0 4px rgba(62, 209, 124, 0.6);
 }
 
 .grey {
-  background-color: grey
+  background-color: var(--panel-650);
 }
 
+@media screen and (max-width: 1200px) {
+  .factory-body {
+    flex-direction: column;
+    align-items: center;
+  }
 
+  .factory-panel-left,
+  .factory-panel-right,
+  .factory-panel-center {
+    width: 100%;
+  }
+
+  .cells-grid {
+    height: 140px;
+  }
+}

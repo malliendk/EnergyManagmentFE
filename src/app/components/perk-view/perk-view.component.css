@@ -1,124 +1,81 @@
-.rating-container {
-  display: flex;
-  height: 125px;
-  width: 325px;
+/* One perk specialism card (Finance, Research & Grid, …) — restyled onto
+   the shared rivet-plate panel system. */
+
+.perk-card {
+  width: 300px;
   margin: 0.5em;
-  padding: 0.5em;
-  font-family: Arial, sans-serif;
-  background: transparent;
-  border: 1px solid white;
+  padding: 12px 16px 14px;
 }
 
-.rating-item {
+.perk-card-header {
+  margin-bottom: 10px;
+}
+
+.perk-category {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  color: var(--paper-100);
+  font-weight: 700;
+}
+
+.perk-rows {
   display: flex;
-  height: 100%;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.rating-item:nth-of-type(2) {
-  width: 75px;
-}
-
-.text-label {
-  font-size: 16px;
-  color: #333;
-  margin-right: 20px;
-  min-width: 60px;
-}
-
-.left-text {
-  margin-right: 40px;
-}
-
-.rating-item-right {
+.perk-row {
   display: flex;
   align-items: center;
+  gap: 10px;
+}
+
+.perk-name {
+  flex: 0 0 84px;
+  font-size: 0.82rem;
+  color: var(--paper-dim);
 }
 
 .stars-container {
   display: flex;
   align-items: center;
-  height: 25px;
-  gap: 10px;
+  flex: 1;
+  height: 22px;
+  gap: 6px;
 }
 
-.fa fa-star {
-  color: #0000b6;
-  border: 1px solid white;
+.star-filled {
+  color: var(--brass-400);
+  text-shadow: 0 0 4px rgba(217, 174, 92, 0.5);
 }
 
-.star.filled {
-  color: #87CEEB;
-  stroke: none;
+.star-empty {
+  color: var(--steel-500);
 }
 
-.controls {
-  display: flex;
-  gap: 5px;
-}
-
-.control-btn-container {
-  display: flex;
-  flex-direction: column;
-  padding-top: 1em;
-  margin-left: 1em;
-}
-
-.control-btn {
-  width: 20px;
-  height: 20px;
-  border: 1px solid #ccc;
+.upgrade-btn {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border: 1px solid var(--brass-600);
   border-radius: 50%;
-  font-size: 22px;
-  font-weight: bold;
-  color: #666;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #3a2a0d;
+  background: radial-gradient(circle at 35% 30%, #f0dfb0, var(--brass-400) 55%, var(--brass-600) 100%);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  transition: transform 90ms ease, filter 120ms ease;
 }
 
-.control-btn:hover {
-  background: #f5f5f5;
+.upgrade-btn:hover {
+  filter: brightness(1.1);
 }
 
-
-@media screen and (max-width: 1500px) {
-  .connecting-line {
-    display: flex;
-    align-items: center;
-    width: 25px;
-    margin-left: 10px;
-    color: white;
-  }
-
-  .connecting-lines {
-    width: 25px;
-    margin-top: 23px;
-    margin-right: 20px;
-    height: 60%;
-    border-top: 1px solid grey;
-    border-left: 1px solid grey;
-    border-bottom: 1px solid grey;
-  }
-}
-
-@media screen and (min-width: 1501px) {
-  .connecting-line {
-    display: flex;
-    align-items: center;
-    width: 25px;
-    margin-left: 10px;
-    color: white;
-  }
-
-  .connecting-lines {
-    width: 25px;
-    margin-top: 23px;
-    margin-right: 20px;
-    height: 60%;
-    border-top: 1px solid grey;
-    border-left: 1px solid grey;
-    border-bottom: 1px solid grey;
-  }
+.upgrade-btn:active {
+  transform: translateY(1px) scale(0.96);
 }

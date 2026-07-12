@@ -1,37 +1,134 @@
-.supervisor-dashboard {
-  display: flex;
-  flex-grow: 1;
-  height: 92vh;
-  width: 100vw;
-  padding: 1em;
-  background-image: linear-gradient(45deg, #170085 5%, black 95%);
-  z-index: 0;
-}
+/* Supervisor picker + leader dashboard (§10.2), restyled onto the shared
+   control-room token system. */
 
-.supervisor-left-column {
-  height: 100%;
-  width: 70%;
-}
-
-.supervisor-right-column {
+.picker-shell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 1em;
+  gap: 8px;
+  padding: 12px 0 20px;
 }
 
-.supervisor-text {
-  color: white;
-  text-align: center;
-  font-size: 22px;
+.picker-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  color: var(--paper-100);
+  letter-spacing: 0.03em;
 }
 
-.img-radius {
-  border-radius: 1.5em;
-}
-
-.supervisor-buttons {
+.picker-row {
   display: flex;
   justify-content: center;
-  margin-top: 3em;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.supervisor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 200px;
+  padding: 20px 14px;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.supervisor-card:hover {
+  transform: translateY(-3px);
+}
+
+.supervisor-card-selected {
+  border-color: var(--signal-cyan) !important;
+  box-shadow: 0 0 0 2px rgba(79, 209, 232, 0.3), var(--panel-shadow);
+}
+
+.badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #3a2a0d;
+  background: radial-gradient(circle at 35% 30%, #f0dfb0, var(--brass-400) 55%, var(--brass-600) 100%);
+  border: 1px solid var(--brass-600);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.badge-lg {
+  width: 78px;
+  height: 78px;
+  font-size: 1.5rem;
+  flex: 0 0 auto;
+}
+
+.card-name {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--paper-100);
+  text-align: center;
+}
+
+.card-ability {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--paper-dim);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------- dashboard */
+
+.supervisor-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: calc(100vh - 70px);
+  width: 100%;
+  padding: 3vh 3vw;
+  background:
+    radial-gradient(ellipse at 30% 0%, #202b3a 0%, var(--ink-950) 65%);
+}
+
+.supervisor-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+}
+
+.header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.supervisor-name {
+  margin: 2px 0 0;
+  color: var(--paper-100);
+  font-family: var(--font-display);
+}
+
+.supervisor-ability {
+  margin: 0;
+  color: var(--paper-dim);
+  font-size: 0.92rem;
+}
+
+.perk-columns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.upgrade-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 14px 20px;
+  flex-wrap: wrap;
 }

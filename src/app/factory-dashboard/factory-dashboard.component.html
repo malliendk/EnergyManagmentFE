@@ -1,47 +1,64 @@
 @if (coalPlant) {
   <div class="factory-display" [ngStyle]="{'background-image': 'url(' + secondaryImagesURL + ')'}">
-    <div class="factory-panel">
-      <div class="factory-panel-left pb-3">
-        <div class="cells-grid" style="flex-direction: column-reverse">
-          @for (cell of cells; track $index) {
-            <div class="cell" [ngClass]="setColor(cell)"></div>
-          }
-        </div>
-        <div class="grid-load w-50">
-          <div class="text-center">Production</div>
-          <div class="text-center">{{ coalPlant.energyProduction }}</div>
-        </div>
-      </div>
-      <div class="factory-panel-center">
+    <div class="factory-panel panel">
+      <div class="panel-header factory-header">
         <div>
-          <div class="button-container">
-            <div class="red-button" (click)="scaleProduction(gameDTO)"></div>
-          </div>
+          <span class="panel-eyebrow">Power plant &mdash; control room</span>
+          <h4 class="panel-title">{{ coalPlant.name }}</h4>
         </div>
-        <div>
-          <div class="funds p-1 m-3 text-center">
-            <div>Cost</div>
-            <div>{{ scalingCost | currency: 'EUR' }}</div>
-          </div>
-          <div class="slider-container">
-            <input type="range" id="range-slider" class="slider" name="slider"
-                   min="{{minimumProduction}}"
-                   max="{{maximumProduction}}"
-                   step="{{sliderStepValue}}"
-                   [(ngModel)]="coalPlant.energyProduction"
-                   (input)="recalculate()">
-          </div>
-        </div>
+        <span class="status-chip" [class.ok]="coalPlant.energyProduction > 0" [class.warn]="coalPlant.energyProduction === 0">
+          {{ coalPlant.energyProduction > 0 ? 'Online' : 'Idle' }}
+        </span>
       </div>
-      <div class="factory-panel-right">
-        <div class="cells-grid" style="flex-direction: column; margin-bottom: -1.5em">
-        @for (cell of scoreCells; track $index) {
-          <div class="cell" [ngClass]="setColor(cell)"></div>
-        }
+
+      <div class="factory-body">
+        <div class="factory-panel-left">
+          <span class="gauge-label">Output</span>
+          <div class="cells-grid" style="flex-direction: column-reverse">
+            @for (cell of cells; track $index) {
+              <div class="cell" [ngClass]="setColor(cell)"></div>
+            }
+          </div>
+          <div class="stat-tile signal-amber gauge-readout">
+            <span class="stat-label">Production</span>
+            <span class="stat-value">{{ coalPlant.energyProduction }}</span>
+          </div>
         </div>
-        <div class="environmental-score d-flex flex-column align-items-center">
-          <div>Score</div>
-          <div>{{ coalPlant.environmentalScore }}</div>
+
+        <div class="factory-panel-center">
+          <div class="lever-bay">
+            <div class="button-container">
+              <div class="red-button" (click)="scaleProduction(gameDTO)" title="Confirm scaling change"></div>
+            </div>
+            <span class="lever-caption">Confirm scaling</span>
+          </div>
+          <div class="controls-bay">
+            <div class="stat-tile signal-brass cost-readout">
+              <span class="stat-label">Scaling cost</span>
+              <span class="stat-value">{{ scalingCost | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+            </div>
+            <div class="slider-container">
+              <input type="range" id="range-slider" class="slider" name="slider"
+                     min="{{minimumProduction}}"
+                     max="{{maximumProduction}}"
+                     step="{{sliderStepValue}}"
+                     [(ngModel)]="coalPlant.energyProduction"
+                     (input)="recalculate()">
+            </div>
+          </div>
+        </div>
+
+        <div class="factory-panel-right">
+          <span class="gauge-label">Climate</span>
+          <div class="cells-grid" style="flex-direction: column">
+            @for (cell of scoreCells; track $index) {
+              <div class="cell" [ngClass]="setColor(cell)"></div>
+            }
+          </div>
+          <div class="stat-tile signal-green gauge-readout">
+            <span class="stat-label">Score</span>
+            <span class="stat-value">{{ coalPlant.environmentalScore }}</span>
+          </div>
         </div>
       </div>
     </div>

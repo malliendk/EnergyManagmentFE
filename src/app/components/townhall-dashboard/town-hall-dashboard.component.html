@@ -1,53 +1,107 @@
 <div class="dashboard-container">
-  <div class="outer-leaflet p-3">
+  <div class="mainframe panel">
     @if (gameDTO) {
-      <h4 class="text-center">Overview</h4>
-      <div class="d-flex justify-content-around flex-wrap mb-3">
-        <div class="funds inner-box-items border-10">Funds: {{ gameDTO.funds | currency: 'EUR' }}</div>
-        <div class="popularity inner-box-items">Popularity: {{ gameDTO.popularity }}</div>
-        <div class="research inner-box-items">Research: {{ gameDTO.research }}</div>
-        <div class="environmental-score inner-box-items">Climate score: {{ gameDTO.environmentalScore }}</div>
+      <div class="panel-header">
+        <div>
+          <span class="panel-eyebrow">Town hall &mdash; mainframe</span>
+          <h4 class="panel-title mainframe-title">City Overview</h4>
+        </div>
+        <span class="status-chip ok">Systems nominal</span>
       </div>
 
-      <h5 class="text-center">Income breakdown</h5>
-      <table class="table">
-        <thead>
-          <tr><th>Source</th><th>Amount</th></tr>
-        </thead>
-        <tbody>
-          @for (entry of gameDTO.incomeBreakdown; track entry.source) {
-            <tr><td>{{ entry.source }}</td><td>{{ entry.amount | number: '1.0-2' }}</td></tr>
-          } @empty {
-            <tr><td colspan="2">No income yet — place a building to get started.</td></tr>
-          }
-        </tbody>
-      </table>
+      <div class="mainframe-body">
+        <section class="section-block">
+          <h6 class="section-label">Treasury &amp; standing</h6>
+          <div class="stat-grid">
+            <div class="stat-tile signal-brass">
+              <span class="stat-label">Funds</span>
+              <span class="stat-value">{{ gameDTO.funds | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+            </div>
+            <div class="stat-tile signal-violet">
+              <span class="stat-label">Popularity</span>
+              <span class="stat-value">{{ gameDTO.popularity | number: '1.0-0' }}</span>
+            </div>
+            <div class="stat-tile signal-cyan">
+              <span class="stat-label">Research</span>
+              <span class="stat-value">{{ gameDTO.research | number: '1.0-0' }}</span>
+            </div>
+            <div class="stat-tile signal-green">
+              <span class="stat-label">Climate score</span>
+              <span class="stat-value">{{ gameDTO.environmentalScore }}</span>
+            </div>
+          </div>
+        </section>
 
-      <h5 class="text-center">Energy</h5>
-      <div class="d-flex justify-content-around mb-3">
-        <div>Production: {{ gameDTO.energyProduction }}</div>
-        <div>Consumption: {{ gameDTO.energyConsumption }}</div>
-        <div>Grid capacity: {{ gameDTO.gridCapacity }}</div>
+        <section class="section-block">
+          <h6 class="section-label">Income breakdown</h6>
+          <table class="data-table">
+            <thead>
+              <tr><th>Source</th><th class="num">Amount</th></tr>
+            </thead>
+            <tbody>
+              @for (entry of gameDTO.incomeBreakdown; track entry.source) {
+                <tr>
+                  <td>{{ entry.source }}</td>
+                  <td class="num">{{ entry.amount | number: '1.0-2' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="2">No income yet &mdash; place a building to get started.</td></tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <section class="section-block">
+          <h6 class="section-label">Energy</h6>
+          <div class="stat-grid">
+            <div class="stat-tile signal-amber">
+              <span class="stat-label">Production</span>
+              <span class="stat-value">{{ gameDTO.energyProduction }}</span>
+            </div>
+            <div class="stat-tile signal-red">
+              <span class="stat-label">Consumption</span>
+              <span class="stat-value">{{ gameDTO.energyConsumption }}</span>
+            </div>
+            <div class="stat-tile signal-cyan">
+              <span class="stat-label">Grid capacity</span>
+              <span class="stat-value">{{ gameDTO.gridCapacity }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <h6 class="section-label">Districts</h6>
+          <table class="data-table">
+            <thead>
+              <tr><th>Zone</th><th>Powered</th><th>Road-connected</th><th>Active</th></tr>
+            </thead>
+            <tbody>
+              @for (district of gameDTO.districts; track district.id) {
+                <tr>
+                  <td>{{ district.zone }}</td>
+                  <td>
+                    <span class="status-chip" [class.ok]="district.powered" [class.bad]="!district.powered">
+                      {{ district.powered ? 'Powered' : 'No power' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-chip" [class.ok]="district.roadConnectedToHousing" [class.bad]="!district.roadConnectedToHousing">
+                      {{ district.roadConnectedToHousing ? 'Connected' : 'Not connected' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-chip" [class.ok]="district.active" [class.warn]="!district.active">
+                      {{ district.active ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4">No districts yet.</td></tr>
+              }
+            </tbody>
+          </table>
+        </section>
       </div>
-
-      <h5 class="text-center">Districts</h5>
-      <table class="table">
-        <thead>
-          <tr><th>Zone</th><th>Powered</th><th>Road-connected</th><th>Active</th></tr>
-        </thead>
-        <tbody>
-          @for (district of gameDTO.districts; track district.id) {
-            <tr>
-              <td>{{ district.zone }}</td>
-              <td>{{ district.powered ? 'Yes' : 'No' }}</td>
-              <td>{{ district.roadConnectedToHousing ? 'Yes' : 'No' }}</td>
-              <td>{{ district.active ? 'Yes' : 'No' }}</td>
-            </tr>
-          } @empty {
-            <tr><td colspan="4">No districts yet.</td></tr>
-          }
-        </tbody>
-      </table>
     }
   </div>
 </div>

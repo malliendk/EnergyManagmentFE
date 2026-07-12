@@ -1,37 +1,38 @@
 <div class="start-shell d-flex flex-column align-items-center p-4">
-  <h2>Energy Management</h2>
+  <div class="start-card panel">
+    <span class="panel-eyebrow">New assignment</span>
+    <h2 class="start-title">Energy Management</h2>
 
-  <div class="d-flex justify-content-center gap-2 my-3">
-    @for (m of modes; track m) {
-      <button type="button" class="btn"
-              [class.btn-primary]="mode === m" [class.btn-outline-primary]="mode !== m"
-              (click)="setMode(m)">
-        {{ m }}
-      </button>
-    }
-  </div>
-
-  <div class="mb-3">
-    <label for="map-select">Map</label>
-    <select id="map-select" class="form-select" [(ngModel)]="selectedMapId">
-      @for (map of maps; track map.id) {
-        <option [value]="map.id">{{ map.name }} ({{ map.size?.cols }}×{{ map.size?.rows }})</option>
-      } @empty {
-        <option disabled>No maps for this mode</option>
+    <div class="mode-row">
+      @for (m of modes; track m) {
+        <button type="button" class="mode-btn" [class.mode-btn-active]="mode === m" (click)="setMode(m)">
+          {{ m }}
+        </button>
       }
-    </select>
+    </div>
+
+    <div class="mb-3 map-field">
+      <label for="map-select">Map</label>
+      <select id="map-select" class="form-select" [(ngModel)]="selectedMapId">
+        @for (map of maps; track map.id) {
+          <option [value]="map.id">{{ map.name }} ({{ map.size?.cols }}×{{ map.size?.rows }})</option>
+        } @empty {
+          <option disabled>No maps for this mode</option>
+        }
+      </select>
+    </div>
+
+    <app-supervisor
+      [isInitiatingGame]="true"
+      (passSupervisor)="getSupervisor($event)">
+    </app-supervisor>
+
+    @if (errorMessage) {
+      <div class="text-danger mt-2">{{ errorMessage }}</div>
+    }
+
+    <button class="btn-brass m-3" [disabled]="isLoading" (click)="startGame()">
+      {{ isLoading ? 'Starting…' : 'Start Game' }}
+    </button>
   </div>
-
-  <app-supervisor
-    [isInitiatingGame]="true"
-    (passSupervisor)="getSupervisor($event)">
-  </app-supervisor>
-
-  @if (errorMessage) {
-    <div class="text-danger mt-2">{{ errorMessage }}</div>
-  }
-
-  <button class="btn btn-outline-success m-3" [disabled]="isLoading" (click)="startGame()">
-    {{ isLoading ? 'Starting…' : 'Start Game' }}
-  </button>
 </div>

@@ -1,5 +1,5 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {NgClass} from '@angular/common';
+import {CurrencyPipe} from '@angular/common';
 import {Subscription} from "rxjs";
 import {ModalComponent} from "../../components/modal/modal.component";
 import {BuildingInfoComponent} from "../../building-info/building-info.component";
@@ -28,7 +28,7 @@ import {RawPendingEvent} from "../../core/api/api-types";
   imports: [
     ModalComponent,
     BuildingInfoComponent,
-    NgClass,
+    CurrencyPipe,
   ]
 })
 export class EventComponent implements OnInit, OnDestroy {

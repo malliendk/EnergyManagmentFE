@@ -218,6 +218,40 @@
   background: rgba(58, 76, 102, 0.92);
 }
 
+.minimap-toggle {
+  font-size: 15px !important;
+}
+
+/* -------------------------------------------------------------- minimap
+   Phase F2 (FRONTEND_ARCHITECTURE.md §4): a small viewport-aware overview
+   of the whole map, cheap because it's one rect per parcel regardless of
+   map size (max ~40×30 = 1200 rects). Click or drag to jump the camera. */
+.minimap-frame {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 180px;
+  height: 144px;
+  padding: 4px;
+  z-index: 6;
+  background: rgba(20, 28, 40, 0.88) !important;
+}
+
+.minimap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.minimap-viewport {
+  fill: rgba(217, 174, 92, 0.18);
+  stroke: var(--brass-400, #d9ae5c);
+  stroke-width: 0.01;
+  pointer-events: none;
+}
+
 .placing-hint {
   position: absolute;
   left: 50%;

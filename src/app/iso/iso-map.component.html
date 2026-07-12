@@ -31,13 +31,13 @@
     <polygon [attr.points]="skirtLeft" class="skirt skirt-left"/>
     <polygon [attr.points]="skirtRight" class="skirt skirt-right"/>
 
-    <!-- terrain blocks -->
-    @for (block of terrainBlocks; track block.key) {
+    <!-- terrain blocks: windowed to the viewport (iso-projection.visibleBlockWindow, Phase F2) -->
+    @for (block of terrainBlocks(); track block.key) {
       <polygon [attr.points]="block.points" [attr.fill]="block.fill" class="terrain-block"/>
     }
 
     <!-- parcel grid -->
-    @for (parcel of parcelShapes; track parcel.id) {
+    @for (parcel of parcelShapes(); track parcel.id) {
       <polygon [attr.points]="parcel.points" class="parcel-outline"/>
     }
 
@@ -106,7 +106,7 @@
 
     <!-- dim unplaceable parcels while placing -->
     @if (armedBuilding) {
-      @for (shape of invalidShapes; track shape.id) {
+      @for (shape of invalidShapes(); track shape.id) {
         <polygon [attr.points]="shape.points" class="invalid-dim"/>
       }
     }
@@ -125,8 +125,30 @@
   <div class="zoom-controls">
     <button type="button" (click)="zoomIn()" title="Zoom in">+</button>
     <button type="button" (click)="zoomOut()" title="Zoom out">&minus;</button>
-    <button type="button" (click)="zoomReset()" title="Fit map">&#8634;</button>
+    <button type="button" (click)="zoomReset()" title="Fit map (arrow keys pan, wheel zooms)">&#8634;</button>
+    <button type="button" class="minimap-toggle" (click)="toggleMinimap()" [title]="showMinimap ? 'Hide minimap' : 'Show minimap'">
+      &#9633;
+    </button>
   </div>
+
+  @if (showMinimap) {
+    <div class="minimap-frame panel">
+      <svg class="minimap-svg"
+           viewBox="0 0 1 1"
+           preserveAspectRatio="none"
+           (pointerdown)="onMinimapPointer($event)"
+           (pointermove)="$event.buttons === 1 && onMinimapPointer($event)">
+        @for (parcel of minimapParcels(); track parcel.id) {
+          <rect [attr.x]="parcel.x" [attr.y]="parcel.y"
+                [attr.width]="minimapCellW()" [attr.height]="minimapCellH()"
+                [attr.fill]="parcel.fill"/>
+        }
+        <rect class="minimap-viewport"
+              [attr.x]="camera.minimapRect().x" [attr.y]="camera.minimapRect().y"
+              [attr.width]="camera.minimapRect().w" [attr.height]="camera.minimapRect().h"/>
+      </svg>
+    </div>
+  }
 
   @if (armedBuilding) {
     <div class="placing-hint">

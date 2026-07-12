@@ -1,34 +1,33 @@
 <div class="navbar-custom">
-  <div class="d-flex">
-    <div class="d-flex">
-      <div class="nav-demo-items" (click)="goToTownHall()">Town Hall</div>
-      <div class="nav-demo-items" (click)="goToPlants()">Power Plants</div>
-      <div class="nav-demo-items" (click)="goToCity()">City</div>
-    </div>
+  <div class="nav-links">
+    <div class="nav-demo-items" (click)="goToTownHall()">Town Hall</div>
+    <div class="nav-demo-items" (click)="goToPlants()">Power Plants</div>
+    <div class="nav-demo-items" (click)="goToCity()">City</div>
   </div>
 
   <div class="stats">
-    <div class="d-flex justify-content-center w-35">
-      <div class="funds">{{ gameDTO.funds | currency: 'EUR' }}</div>
+    <div class="stat-group" (click)="goToTownHall()" title="Open town hall &mdash; treasury">
+      <div class="funds nav-chip">{{ gameDTO.funds | currency: 'EUR' : 'symbol' : '1.0-0' }}</div>
       @if (gameDTO.goldIncome > 0) {
-      <div class="funds">+{{ gameDTO.goldIncome | currency: 'EUR' }}</div>
+        <div class="funds nav-chip nav-chip-delta">+{{ gameDTO.goldIncome | currency: 'EUR' : 'symbol' : '1.0-2' }}</div>
       }
       @if (gameDTO.goldIncome < 0) {
-        <div class="funds">-{{ gameDTO.goldIncome | currency: 'EUR' }}</div>
+        <div class="funds nav-chip nav-chip-delta">{{ gameDTO.goldIncome | currency: 'EUR' : 'symbol' : '1.0-2' }}</div>
       }
       @if (roadBonus().goldIncome > 0) {
         <div class="road-bonus" title="Road connection bonus: connected commercial buildings and attractions earn extra gold">
           &#128739;&#65039; +{{ roadBonus().goldIncome | currency: 'EUR' : 'symbol' : '1.0-0' }}
         </div>
       }
-        </div>
-    <div class="d-flex justify-content-center w-30 ml-1">
-      <div class="popularity">Pop: {{ gameDTO.popularity | number: '1.0-0' }}</div>
+    </div>
+
+    <div class="stat-group" (click)="goToTownHall()" title="Open town hall &mdash; popularity">
+      <div class="popularity nav-chip">Pop {{ gameDTO.popularity | number: '1.0-0' }}</div>
       @if (gameDTO.popularityIncome > 0) {
-      <div class="popularity">+{{ gameDTO.popularityIncome | number:'1.2-2' }}</div>
+        <div class="popularity nav-chip nav-chip-delta">+{{ gameDTO.popularityIncome | number:'1.2-2' }}</div>
       }
       @if (gameDTO.popularityIncome < 0) {
-        <div class="popularity">-{{ gameDTO.popularityIncome | number:'1.2-2' }}</div>
+        <div class="popularity nav-chip nav-chip-delta">{{ gameDTO.popularityIncome | number:'1.2-2' }}</div>
       }
       @if (roadBonus().popularityIncome > 0) {
         <div class="road-bonus" title="Road connection bonus: connected homes and public facilities add popularity">
@@ -36,41 +35,42 @@
         </div>
       }
     </div>
-    <div class="d-flex justify-content-center w-30">
-      <div class="research d-flex align-items-center">
-        <div class="science-icon">
-          <div class="flask"></div>
-          <div class="bubble"></div>
-        </div>
+
+    <div class="stat-group" (click)="goToTownHall()" title="Open town hall &mdash; research">
+      <div class="research nav-chip">
+        <span class="science-icon"><span class="flask"></span><span class="bubble"></span></span>
         {{ gameDTO.research | number: '1.0-0' }}
       </div>
-
-      <div class="research">+{{ gameDTO.researchIncome | number: '1.2-2' }}</div>
+      <div class="research nav-chip nav-chip-delta">+{{ gameDTO.researchIncome | number: '1.2-2' }}</div>
       @if (roadBonus().researchIncome > 0) {
         <div class="road-bonus" title="Road connection bonus: connected libraries, universities and the town hall add science">
           &#128739;&#65039; +{{ roadBonus().researchIncome }}
         </div>
       }
     </div>
-    <div class="d-flex justify-content-center w-30">
-      <div class="environmental-score">Score:  {{ gameDTO.environmentalScore }}</div>
+
+    <div class="stat-group" (click)="goToTownHall()" title="Open town hall &mdash; climate score">
+      <div class="environmental-score nav-chip">Score {{ gameDTO.environmentalScore }}</div>
     </div>
-    <div class="d-flex justify-content-center">
-      <div class="d-flex align-items-center grid-load">
-        <div class="lightning-bolt"></div>
-        <div>{{ gameDTO.energyProduction }}&nbsp;/&nbsp;{{ gameDTO.energyConsumption }}</div>
+
+    <div class="stat-group" (click)="goToPlants()" title="Open power plants">
+      <div class="grid-load nav-chip">
+        <span class="lightning-bolt"></span>
+        {{ gameDTO.energyProduction }}&nbsp;/&nbsp;{{ gameDTO.energyConsumption }}
       </div>
     </div>
-    <div class="d-flex justify-content-center">
-      <div class="d-flex align-items-center grid-load">
-        <div class="lightning-bolt"></div>
-        <div>{{ gameDTO.gridCapacity }}</div>
+
+    <div class="stat-group" (click)="goToPlants()" title="Grid capacity">
+      <div class="grid-load nav-chip">
+        <span class="lightning-bolt"></span>
+        {{ gameDTO.gridCapacity }}
       </div>
     </div>
-    <div class="d-flex justify-content-center">
-      <div class="d-flex align-items-center grid-load">
-        <div class="housing-icon-2d"></div>
-        <div>{{ gameDTO.housing }}</div>
+
+    <div class="stat-group" (click)="goToTownHall()" title="Open town hall &mdash; districts">
+      <div class="grid-load nav-chip">
+        <span class="housing-icon-2d"></span>
+        {{ gameDTO.housing }}
       </div>
     </div>
   </div>

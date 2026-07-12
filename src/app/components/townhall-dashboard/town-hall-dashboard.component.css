@@ -1,124 +1,62 @@
+/* Town hall "mainframe" — §10.3's overview tab. Restyled onto the shared
+   control-room token system (styles.css): a single instrument panel with
+   sectioned readouts instead of the old antiquewhite boxes over a plain
+   background photo. */
+
 .dashboard-container {
   display: flex;
   justify-content: center;
-  align-items: center;
-  height: 90vh;
-  width: 100vw;
-}
-
-.outer-leaflet {
-  display: flex;
-  height: 100%;
-  width: 95%;
-  background-image: url('src/assets/photos/town_hall.png');
+  align-items: flex-start;
+  min-height: calc(100vh - 70px);
+  width: 100%;
+  padding: 2vh 2vw 4vh;
+  background:
+    linear-gradient(rgba(14, 20, 27, 0.88), rgba(14, 20, 27, 0.94)),
+    url('src/assets/photos/town_hall.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  padding: 5% 3% 3% 3%;
-  border-radius: 10px;
-  box-shadow: 2px 2px 20px 3px;
 }
 
-.top-layer {
-  display: flex;
-  height: 20vh;
-  width: 100%;
-  background-color: #49311d;
-  border-radius: 20px;
-  box-shadow: 1px 1px 10px #322313;
+.mainframe {
+  width: min(980px, 100%);
 }
 
-.middle-layer {
-  display: flex;
-  justify-content: space-around;
-  height: 53vh;
-  width: 100%;
+.mainframe-title {
+  margin-top: 2px;
 }
 
-.bottom-layer {
-  height: 5vh;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.middle-layer-box {
-  display: flex;
-  height: 100%;
-  background-color: antiquewhite;
-  border-radius: 3px;
-  box-shadow: 1px 1px 10px 3px #322313;
-}
-
-.middle-layer-box:nth-child(1) {
-
-}
-
-.middle-layer-box > div {
+.mainframe-body {
+  padding: 18px 22px 22px;
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
-  width: 100%;
+  gap: 22px;
 }
 
-.middle-layer-box:nth-child(3) {
-  flex-direction: row !important;
-}
-
-.flex-container {
+.section-block {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.treasury-nav-box {
+.section-label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  border-bottom: 1px solid var(--steel-500);
+  padding-bottom: 6px;
+}
+
+.stat-grid {
   display: flex;
-  justify-content: space-around;
-  height: 15vh;
-  padding: 3% 3% 3% 3%;
-  background-color: #49311d;
-  border-radius: 20px;
-  box-shadow: 1px 1px 10px #322313;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.btn-sandy-brown {
-  color: white;
-  background-color: #976231;
-  border: 2px ridge #976231;
-  border-radius: 15px;
+.stat-grid .stat-tile {
+  flex: 1 1 150px;
 }
-
-.btn-sandy-brown:hover {
-  background-color: #a67033;
-}
-
-@media screen and (max-width: 1500px) {
-  .btn-sandy-brown {
-    font-size: 90%;
-  }
-}
-
-.optimalLegend {
-  height: 3vh;
-  width: 2vw;
-  background-color: #008000FF;
-}
-
-.surplusLegend {
-  height: 3vh;
-  width: 2vw;
-  background-color: #663399FF;
-}
-
-.shortageLegend {
-  height: 3vh;
-  width: 2vw;
-  background-color: #c50101;
-}
-
-
-
-
-
-
-

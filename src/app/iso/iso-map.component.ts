@@ -8,15 +8,14 @@ import {
   inject,
   OnDestroy,
   OnInit,
-  signal,
   ViewChild,
 } from '@angular/core';
 import {NgClass} from '@angular/common';
 import {Subscription} from 'rxjs';
 import {GameDTO} from '../dtos/gameDTO';
-import {Tile} from '../dtos/tile';
 import {BuildingDTO} from '../dtos/buildingDTO';
 import {GameStore} from '../core/state/game.store';
+import {CameraStore} from '../core/state/camera.store';
 import {TileService} from '../services/tile.service';
 import {PlacementService} from '../services/placement.service';
 import {PowerNetworkService, PowerPole} from '../services/power-network.service';
@@ -29,10 +28,9 @@ import {
 import {toSignal} from '@angular/core/rxjs-interop';
 import {
   BLOCKS_PER_PARCEL,
-  WORLD_HEIGHT,
-  WORLD_WIDTH,
   GRID_COLS,
   GRID_ROWS,
+  BlockWindow,
   diamondPoints,
   depthKey,
   footprintAnchor,
@@ -41,9 +39,12 @@ import {
   project,
   stampBox,
   unproject,
+  visibleBlockWindow,
+  windowIntersects,
 } from './iso-projection';
 import {mapDefFor} from './building-catalog';
 import {blockShade} from './zone-shades';
+import {ZONE_SHADES, DEFAULT_ZONE} from './zone-shades';
 import {tileShadeKey} from '../dtos/tile';
 
 interface TerrainBlock {
@@ -84,10 +85,22 @@ interface Ghost {
   box?: { x: number; y: number; width: number; height: number };
 }
 
+interface MinimapParcel {
+  id: number;
+  x: number;
+  y: number;
+  fill: string;
+}
+
 const BOX_ROOF = '#e7e1d3';
 const BOX_LEFT = '#cfc8b8';
 const BOX_RIGHT = '#b3ab9a';
 const SKIRT_DEPTH = 28;
+
+/** Cull-window grid snap, in blocks — see `cullWindow` below. */
+const CULL_SNAP = 4;
+/** Extra blocks of slack kept beyond the viewport before culling, in the raw (pre-snap) window. */
+const CULL_MARGIN = 4;
 
 @Component({
   selector: 'app-iso-map',
@@ -103,154 +116,90 @@ export class IsoMapComponent implements OnInit, OnDestroy {
 
   readonly power = inject(PowerNetworkService);
   private readonly roadNetwork = inject(RoadNetworkService);
+  readonly camera = inject(CameraStore);
 
   private readonly gameDTOSignal = toSignal(inject(GameStore).gameDTO$, {initialValue: null});
+  private readonly armedBuildingSignal = toSignal(inject(PlacementService).armed$, {initialValue: undefined});
 
-  /** street strips + dashed center lines, derived live from placed buildings */
-  readonly roadShapes = computed(() => this.roadNetwork.segments().map(seg => ({
-    id: seg.id,
-    points: diamondPoints(seg.u0, seg.v0, seg.w, seg.d),
-    line: this.roadCenterLine(seg),
-  })));
+  /**
+   * Phase F2 (FRONTEND_ARCHITECTURE.md §4): the visible block-space window,
+   * derived from camera state and snapped to a coarse grid so panning by a
+   * few pixels doesn't retrigger the (comparatively) expensive terrain/sprite
+   * rebuilds below — only crossing a `CULL_SNAP`-block boundary does. Every
+   * render collection in this component filters through this window before
+   * emitting SVG, which is what keeps pan/zoom cheap on large maps (up to
+   * ~40×30 parcels) regardless of total map size.
+   */
+  readonly cullWindow = computed<BlockWindow>(() => {
+    const raw = visibleBlockWindow(
+      this.camera.viewX(), this.camera.viewY(), this.camera.viewW(), this.camera.viewH(), CULL_MARGIN);
+    return {
+      u0: Math.max(0, Math.floor(raw.u0 / CULL_SNAP) * CULL_SNAP),
+      v0: Math.max(0, Math.floor(raw.v0 / CULL_SNAP) * CULL_SNAP),
+      u1: Math.min(GRID_COLS, Math.ceil(raw.u1 / CULL_SNAP) * CULL_SNAP),
+      v1: Math.min(GRID_ROWS, Math.ceil(raw.v1 / CULL_SNAP) * CULL_SNAP),
+    };
+  }, {equal: (a, b) => a.u0 === b.u0 && a.v0 === b.v0 && a.u1 === b.u1 && a.v1 === b.v1});
 
-  /** concrete sidewalks flanking every street */
-  readonly sidewalkShapes = computed(() => this.roadNetwork.segments()
-    .flatMap(sidewalkRects)
-    .map(rect => ({id: rect.id, points: diamondPoints(rect.u0, rect.v0, rect.w, rect.d)})));
-
-  /** walkways from connected buildings to their street */
-  readonly footpathShapes = computed(() => deriveFootpaths(
-    this.gameDTOSignal()?.tiles ?? [],
-    this.roadNetwork.segments(),
-    tile => {
-      if (!tile.building) {
-        return null;
-      }
-      const def = mapDefFor(tile.building.id, tile.building.category);
-      const anchor = footprintAnchor(tile.id, def.w, def.d);
-      return {u: anchor.u, v: anchor.v, w: def.w, d: def.d};
-    },
-  ).map(rect => ({id: rect.id, points: diamondPoints(rect.u0, rect.v0, rect.w, rect.d)})));
-
-  private subscription = new Subscription();
-
-  gameDTO?: GameDTO;
-  armedBuilding?: BuildingDTO;
-
-  terrainBlocks: TerrainBlock[] = [];
-  parcelShapes: ParcelShape[] = [];
-  invalidShapes: ParcelShape[] = [];
-
-  /** Building sprites; merged with power poles into one depth-sorted stack. */
-  private buildingSprites = signal<Sprite[]>([]);
-
-  readonly renderItems = computed<RenderItem[]>(() => {
-    const items: RenderItem[] = [
-      ...this.buildingSprites().map(sprite => ({
-        kind: 'building' as const,
-        key: `building-${sprite.tileId}`,
-        depth: sprite.depth,
-        sprite,
-      })),
-      ...this.power.poles().map(pole => ({
-        kind: 'pole' as const,
-        key: pole.id,
-        depth: pole.depth,
-        pole,
-      })),
-    ];
-    return items.sort((a, b) => a.depth - b.depth);
+  /** street strips + dashed center lines, derived live from placed buildings, culled to the viewport */
+  readonly roadShapes = computed(() => {
+    const window = this.cullWindow();
+    return this.roadNetwork.segments()
+      .filter(seg => windowIntersects(window, seg.u0, seg.v0, seg.w, seg.d))
+      .map(seg => ({
+        id: seg.id,
+        points: diamondPoints(seg.u0, seg.v0, seg.w, seg.d),
+        line: this.roadCenterLine(seg),
+      }));
   });
 
-  skirtLeft = '';
-  skirtRight = '';
+  /** concrete sidewalks flanking every street, culled to the viewport */
+  readonly sidewalkShapes = computed(() => {
+    const window = this.cullWindow();
+    return this.roadNetwork.segments()
+      .flatMap(sidewalkRects)
+      .filter(rect => windowIntersects(window, rect.u0, rect.v0, rect.w, rect.d))
+      .map(rect => ({id: rect.id, points: diamondPoints(rect.u0, rect.v0, rect.w, rect.d)}));
+  });
 
-  hoverParcelId: number | null = null;
-  hoverShape: string | null = null;
-  selectedTileId: number | null = null;
-  selectedShape: string | null = null;
-  ghost: Ghost | null = null;
-
-  timeOfDayClass = '';
-
-  // viewBox state (pan/zoom)
-  viewX = 0;
-  viewY = 0;
-  viewW = WORLD_WIDTH;
-  viewH = WORLD_HEIGHT;
-
-  isPanning = false;
-  private pointerDown = false;
-  private pointerMoved = false;
-  private panStart = {clientX: 0, clientY: 0, viewX: 0, viewY: 0};
-
-  private terrainSignature = '';
-  private validParcelIds = new Set<number>();
-
-  constructor(private gameStore: GameStore,
-              private tileService: TileService,
-              private placementService: PlacementService,
-              private cdr: ChangeDetectorRef) {
-  }
-
-  ngOnInit() {
-    this.buildSkirt();
-    this.subscription.add(
-      this.gameStore.gameDTO$.subscribe(gameDTO => {
-        if (!gameDTO) {
-          return;
+  /** walkways from connected buildings to their street, culled to the viewport */
+  readonly footpathShapes = computed(() => {
+    const window = this.cullWindow();
+    return deriveFootpaths(
+      this.gameDTOSignal()?.tiles ?? [],
+      this.roadNetwork.segments(),
+      tile => {
+        if (!tile.building) {
+          return null;
         }
-        this.gameDTO = gameDTO;
-        this.timeOfDayClass = gameDTO.timeOfDay ?? '';
-        this.rebuildTerrain(gameDTO.tiles);
-        this.rebuildSprites(gameDTO.tiles);
-        this.rebuildValidity();
-        this.cdr.markForCheck();
-      }));
-    this.subscription.add(
-      this.placementService.armed$.subscribe(armed => {
-        this.armedBuilding = armed;
-        this.rebuildValidity();
-        this.refreshGhost();
-        this.cdr.markForCheck();
-      }));
-    this.subscription.add(
-      this.tileService.tile$.subscribe(tile => {
-        this.selectedTileId = tile?.id ?? null;
-        this.selectedShape = tile ? this.parcelDiamond(tile.id) : null;
-        this.cdr.markForCheck();
-      }));
-  }
+        const def = mapDefFor(tile.building.id, tile.building.category);
+        const anchor = footprintAnchor(tile.id, def.w, def.d);
+        return {u: anchor.u, v: anchor.v, w: def.w, d: def.d};
+      },
+    )
+      .filter(rect => windowIntersects(window, rect.u0, rect.v0, rect.w, rect.d))
+      .map(rect => ({id: rect.id, points: diamondPoints(rect.u0, rect.v0, rect.w, rect.d)}));
+  });
 
-  ngOnDestroy() {
-    this.subscription.unsubscribe();
-  }
+  /** Terrain blocks + parcel outlines, windowed and internally memoized by (window, tile shading). */
+  private terrainCache: {signature: string; blocks: TerrainBlock[]; parcels: ParcelShape[]} =
+    {signature: '', blocks: [], parcels: []};
 
-  get viewBox(): string {
-    return `${this.viewX} ${this.viewY} ${this.viewW} ${this.viewH}`;
-  }
-
-  // ------------------------------------------------------------- rendering
-
-  private buildSkirt() {
-    const left = project(0, GRID_ROWS);
-    const bottom = project(GRID_COLS, GRID_ROWS);
-    const right = project(GRID_COLS, 0);
-    this.skirtLeft = `${left.x},${left.y} ${bottom.x},${bottom.y} `
-      + `${bottom.x},${bottom.y + SKIRT_DEPTH} ${left.x},${left.y + SKIRT_DEPTH}`;
-    this.skirtRight = `${bottom.x},${bottom.y} ${right.x},${right.y} `
-      + `${right.x},${right.y + SKIRT_DEPTH} ${bottom.x},${bottom.y + SKIRT_DEPTH}`;
-  }
-
-  private rebuildTerrain(tiles: Tile[]) {
-    const signature = tiles.map(tile => tileShadeKey(tile)).join('|');
-    if (signature === this.terrainSignature) {
-      return;
+  private readonly terrainData = computed(() => {
+    const tiles = this.gameDTOSignal()?.tiles ?? [];
+    const window = this.cullWindow();
+    const visible = tiles.filter(tile => {
+      const {u, v} = parcelOrigin(tile.id);
+      return windowIntersects(window, u, v, BLOCKS_PER_PARCEL, BLOCKS_PER_PARCEL);
+    });
+    const signature = `${window.u0},${window.v0},${window.u1},${window.v1}|`
+      + visible.map(tile => `${tile.id}:${tileShadeKey(tile)}`).join('|');
+    if (signature === this.terrainCache.signature) {
+      return this.terrainCache;
     }
-    this.terrainSignature = signature;
     const blocks: TerrainBlock[] = [];
     const parcels: ParcelShape[] = [];
-    for (const tile of tiles) {
+    for (const tile of visible) {
       const {u, v} = parcelOrigin(tile.id);
       for (let du = 0; du < BLOCKS_PER_PARCEL; du++) {
         for (let dv = 0; dv < BLOCKS_PER_PARCEL; dv++) {
@@ -265,11 +214,17 @@ export class IsoMapComponent implements OnInit, OnDestroy {
       }
       parcels.push({id: tile.id, points: this.parcelDiamond(tile.id)});
     }
-    this.terrainBlocks = blocks;
-    this.parcelShapes = parcels;
-  }
+    this.terrainCache = {signature, blocks, parcels};
+    return this.terrainCache;
+  });
 
-  private rebuildSprites(tiles: Tile[]) {
+  readonly terrainBlocks = computed(() => this.terrainData().blocks);
+  readonly parcelShapes = computed(() => this.terrainData().parcels);
+
+  /** Building sprites, windowed to the viewport. */
+  readonly buildingSprites = computed<Sprite[]>(() => {
+    const tiles = this.gameDTOSignal()?.tiles ?? [];
+    const window = this.cullWindow();
     const sprites: Sprite[] = [];
     for (const tile of tiles) {
       if (!tile.building) {
@@ -277,6 +232,9 @@ export class IsoMapComponent implements OnInit, OnDestroy {
       }
       const def = mapDefFor(tile.building.id, tile.building.category);
       const anchor = footprintAnchor(tile.id, def.w, def.d);
+      if (!windowIntersects(window, anchor.u, anchor.v, def.w, def.d)) {
+        continue;
+      }
       const sprite: Sprite = {
         tileId: tile.id,
         depth: depthKey(anchor.u, anchor.v, def.w, def.d),
@@ -293,7 +251,156 @@ export class IsoMapComponent implements OnInit, OnDestroy {
       sprites.push(sprite);
     }
     sprites.sort((a, b) => a.depth - b.depth);
-    this.buildingSprites.set(sprites);
+    return sprites;
+  });
+
+  /** Power poles, windowed to the viewport (their parcel footprint is treated as 1×1 blocks at the tile origin). */
+  private readonly visiblePoles = computed(() => {
+    const window = this.cullWindow();
+    return this.power.poles().filter(pole => {
+      const {u, v} = parcelOrigin(pole.tileId);
+      return windowIntersects(window, u, v, BLOCKS_PER_PARCEL, BLOCKS_PER_PARCEL);
+    });
+  });
+
+  readonly renderItems = computed<RenderItem[]>(() => {
+    const items: RenderItem[] = [
+      ...this.buildingSprites().map(sprite => ({
+        kind: 'building' as const,
+        key: `building-${sprite.tileId}`,
+        depth: sprite.depth,
+        sprite,
+      })),
+      ...this.visiblePoles().map(pole => ({
+        kind: 'pole' as const,
+        key: pole.id,
+        depth: pole.depth,
+        pole,
+      })),
+    ];
+    return items.sort((a, b) => a.depth - b.depth);
+  });
+
+  private readonly validParcelIdsSignal = computed<Set<number>>(() => {
+    const armed = this.armedBuildingSignal();
+    const dto = this.gameDTOSignal();
+    if (!armed || !dto) {
+      return new Set<number>();
+    }
+    return this.placementService.validParcelIds(armed, dto);
+  });
+
+  /** Dimmed overlay over unplaceable parcels while armed, windowed to the viewport. */
+  readonly invalidShapes = computed<ParcelShape[]>(() => {
+    const armed = this.armedBuildingSignal();
+    const dto = this.gameDTOSignal();
+    if (!armed || !dto) {
+      return [];
+    }
+    const valid = this.validParcelIdsSignal();
+    const window = this.cullWindow();
+    return dto.tiles
+      .filter(tile => {
+        if (valid.has(tile.id)) {
+          return false;
+        }
+        const {u, v} = parcelOrigin(tile.id);
+        return windowIntersects(window, u, v, BLOCKS_PER_PARCEL, BLOCKS_PER_PARCEL);
+      })
+      .map(tile => ({id: tile.id, points: this.parcelDiamond(tile.id)}));
+  });
+
+  /** One coarse tile per parcel, whole-map (never culled — this is the overview), for the minimap. */
+  readonly minimapParcels = computed<MinimapParcel[]>(() => {
+    const tiles = this.gameDTOSignal()?.tiles ?? [];
+    return tiles.map(tile => {
+      const {u, v} = parcelOrigin(tile.id);
+      const shades = ZONE_SHADES[tileShadeKey(tile)] ?? ZONE_SHADES[DEFAULT_ZONE];
+      return {id: tile.id, x: u / GRID_COLS, y: v / GRID_ROWS, fill: shades[0]};
+    });
+  });
+
+  readonly minimapCellW = computed(() => BLOCKS_PER_PARCEL / GRID_COLS);
+  readonly minimapCellH = computed(() => BLOCKS_PER_PARCEL / GRID_ROWS);
+
+  get armedBuilding(): BuildingDTO | undefined {
+    return this.armedBuildingSignal();
+  }
+
+  private subscription = new Subscription();
+
+  gameDTO?: GameDTO;
+
+  skirtLeft = '';
+  skirtRight = '';
+
+  hoverParcelId: number | null = null;
+  hoverShape: string | null = null;
+  selectedTileId: number | null = null;
+  selectedShape: string | null = null;
+  ghost: Ghost | null = null;
+
+  timeOfDayClass = '';
+
+  isPanning = false;
+  showMinimap = true;
+  private pointerDown = false;
+  private pointerMoved = false;
+  private panStart = {clientX: 0, clientY: 0};
+
+  constructor(private gameStore: GameStore,
+              private tileService: TileService,
+              private placementService: PlacementService,
+              private cdr: ChangeDetectorRef) {
+  }
+
+  ngOnInit() {
+    this.buildSkirt();
+    this.subscription.add(
+      this.gameStore.gameDTO$.subscribe(gameDTO => {
+        if (!gameDTO) {
+          return;
+        }
+        this.gameDTO = gameDTO;
+        this.timeOfDayClass = gameDTO.timeOfDay ?? '';
+        // Repoints camera bounds to this map's real size and frames the
+        // whole map the first time it's seen; a no-op on every later tick
+        // of the same game (see CameraStore.configureForMap()).
+        this.camera.configureForMap();
+        this.buildSkirt();
+        this.cdr.markForCheck();
+      }));
+    this.subscription.add(
+      this.placementService.armed$.subscribe(() => {
+        this.refreshGhost();
+        this.cdr.markForCheck();
+      }));
+    this.subscription.add(
+      this.tileService.tile$.subscribe(tile => {
+        this.selectedTileId = tile?.id ?? null;
+        this.selectedShape = tile ? this.parcelDiamond(tile.id) : null;
+        this.cdr.markForCheck();
+      }));
+  }
+
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
+
+  get viewBox(): string {
+    return this.camera.viewBox();
+  }
+
+  // ------------------------------------------------------------- rendering
+
+  private buildSkirt() {
+    const left = project(0, GRID_ROWS);
+    const bottom = project(GRID_COLS, GRID_ROWS);
+    const right = project(GRID_COLS, 0);
+    this.skirtLeft = `${left.x},${left.y} ${bottom.x},${bottom.y} `
+      + `${bottom.x},${bottom.y + SKIRT_DEPTH} ${left.x},${left.y + SKIRT_DEPTH}`;
+    this.skirtRight = `${bottom.x},${bottom.y} ${right.x},${right.y} `
+      + `${right.x},${right.y + SKIRT_DEPTH} ${bottom.x},${bottom.y + SKIRT_DEPTH}`;
   }
 
   /** Simple extruded box for buildings without dedicated stamp art. */
@@ -351,19 +458,6 @@ export class IsoMapComponent implements OnInit, OnDestroy {
     return color && color.trim() !== '' ? color : '#7d8a96';
   }
 
-  private rebuildValidity() {
-    if (this.armedBuilding && this.gameDTO) {
-      this.validParcelIds = this.placementService
-        .validParcelIds(this.armedBuilding, this.gameDTO);
-      this.invalidShapes = this.gameDTO.tiles
-        .filter(tile => !this.validParcelIds.has(tile.id))
-        .map(tile => ({id: tile.id, points: this.parcelDiamond(tile.id)}));
-    } else {
-      this.validParcelIds = new Set<number>();
-      this.invalidShapes = [];
-    }
-  }
-
   private roadCenterLine(seg: RoadSegment): string {
     const from = seg.axis === 'v'
       ? project(seg.u0 + seg.w / 2, seg.v0)
@@ -380,9 +474,10 @@ export class IsoMapComponent implements OnInit, OnDestroy {
   }
 
   private refreshGhost() {
-    if (this.armedBuilding && this.hoverParcelId !== null && this.gameDTO) {
-      const valid = this.validParcelIds.has(this.hoverParcelId);
-      const def = mapDefFor(this.armedBuilding.id, this.armedBuilding.category);
+    const armed = this.armedBuildingSignal();
+    if (armed && this.hoverParcelId !== null && this.gameDTO) {
+      const valid = this.validParcelIdsSignal().has(this.hoverParcelId);
+      const def = mapDefFor(armed.id, armed.category);
       const anchor = footprintAnchor(this.hoverParcelId, def.w, def.d);
       const ghost: Ghost = {
         points: diamondPoints(anchor.u, anchor.v, def.w, def.d),
@@ -406,12 +501,7 @@ export class IsoMapComponent implements OnInit, OnDestroy {
     }
     this.pointerDown = true;
     this.pointerMoved = false;
-    this.panStart = {
-      clientX: event.clientX,
-      clientY: event.clientY,
-      viewX: this.viewX,
-      viewY: this.viewY,
-    };
+    this.panStart = {clientX: event.clientX, clientY: event.clientY};
   }
 
   onPointerMove(event: PointerEvent) {
@@ -424,8 +514,11 @@ export class IsoMapComponent implements OnInit, OnDestroy {
       }
       if (this.isPanning) {
         const rect = this.mapSvg.nativeElement.getBoundingClientRect();
-        this.viewX = this.panStart.viewX - dx * (this.viewW / rect.width);
-        this.viewY = this.panStart.viewY - dy * (this.viewH / rect.height);
+        // Pan relative to the last frame's pointer position, not the drag
+        // start, so CameraStore's own clamping (which may reject part of a
+        // large jump) never causes the cursor to "detach" from the map.
+        this.camera.panByClientDelta(event.movementX, event.movementY, rect.width, rect.height);
+        this.panStart = {clientX: event.clientX, clientY: event.clientY};
         this.cdr.markForCheck();
         return;
       }
@@ -452,8 +545,10 @@ export class IsoMapComponent implements OnInit, OnDestroy {
 
   onWheel(event: WheelEvent) {
     event.preventDefault();
+    const rect = this.mapSvg.nativeElement.getBoundingClientRect();
     const factor = event.deltaY > 0 ? 1.15 : 1 / 1.15;
-    this.zoomBy(factor, event.clientX, event.clientY);
+    this.camera.zoomBy(factor, (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+    this.cdr.markForCheck();
   }
 
   onContextMenu(event: MouseEvent) {
@@ -484,45 +579,64 @@ export class IsoMapComponent implements OnInit, OnDestroy {
     }
   }
 
-  zoomIn() {
-    this.zoomByCenter(1 / 1.3);
-  }
-
-  zoomOut() {
-    this.zoomByCenter(1.3);
-  }
-
-  zoomReset() {
-    this.viewX = 0;
-    this.viewY = 0;
-    this.viewW = WORLD_WIDTH;
-    this.viewH = WORLD_HEIGHT;
+  /** Arrow-key camera panning (FRONTEND_ARCHITECTURE.md §4). Ignored while typing into a form field. */
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent) {
+    const target = event.target as HTMLElement | null;
+    if (target && /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) {
+      return;
+    }
+    const step: Record<string, [number, number]> = {
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+    };
+    const dir = step[event.key];
+    if (!dir) {
+      return;
+    }
+    event.preventDefault();
+    this.camera.panByKeys(dir[0], dir[1]);
     this.cdr.markForCheck();
   }
 
-  private zoomByCenter(factor: number) {
-    const rect = this.mapSvg.nativeElement.getBoundingClientRect();
-    this.zoomBy(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  zoomIn() {
+    this.camera.zoomStep(1 / 1.3);
+    this.cdr.markForCheck();
   }
 
-  private zoomBy(factor: number, clientX: number, clientY: number) {
-    const rect = this.mapSvg.nativeElement.getBoundingClientRect();
-    const newW = Math.min(Math.max(this.viewW * factor, WORLD_WIDTH / 8), WORLD_WIDTH * 1.2);
-    const scale = newW / this.viewW;
-    const fx = (clientX - rect.left) / rect.width;
-    const fy = (clientY - rect.top) / rect.height;
-    this.viewX = this.viewX + fx * this.viewW * (1 - scale);
-    this.viewY = this.viewY + fy * this.viewH * (1 - scale);
-    this.viewW = newW;
-    this.viewH = this.viewH * scale;
+  zoomOut() {
+    this.camera.zoomStep(1.3);
+    this.cdr.markForCheck();
+  }
+
+  zoomReset() {
+    this.camera.fitToMap();
+    this.cdr.markForCheck();
+  }
+
+  toggleMinimap() {
+    this.showMinimap = !this.showMinimap;
+  }
+
+  /** Minimap click/drag — jumps the camera to the clicked fraction of the map. */
+  onMinimapPointer(event: PointerEvent) {
+    const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect();
+    const fracX = (event.clientX - rect.left) / rect.width;
+    const fracY = (event.clientY - rect.top) / rect.height;
+    this.camera.jumpToFraction(
+      Math.min(Math.max(fracX, 0), 1),
+      Math.min(Math.max(fracY, 0), 1),
+    );
     this.cdr.markForCheck();
   }
 
   private svgPoint(clientX: number, clientY: number): {x: number; y: number} {
     const rect = this.mapSvg.nativeElement.getBoundingClientRect();
     return {
-      x: this.viewX + ((clientX - rect.left) / rect.width) * this.viewW,
-      y: this.viewY + ((clientY - rect.top) / rect.height) * this.viewH,
+      x: this.camera.viewX() + ((clientX - rect.left) / rect.width) * this.camera.viewW(),
+      y: this.camera.viewY() + ((clientY - rect.top) / rect.height) * this.camera.viewH(),
     };
   }
 
@@ -564,7 +678,7 @@ export class IsoMapComponent implements OnInit, OnDestroy {
     if (parcelId === null || !this.gameDTO || !this.armedBuilding) {
       return;
     }
-    if (!this.validParcelIds.has(parcelId)) {
+    if (!this.validParcelIdsSignal().has(parcelId)) {
       return;
     }
     const tile = this.gameDTO.tiles.find(candidate => candidate.id === parcelId);
