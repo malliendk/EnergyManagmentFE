@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/games/{id}/research/{techId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startResearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/games/{id}/purchases/solar": {
         parameters: {
             query?: never;
@@ -340,6 +356,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalog/techs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listTechs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog/supervisors": {
         parameters: {
             query?: never;
@@ -372,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalog/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAchievements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -391,6 +439,13 @@ export interface components {
             researchFactor?: number;
             /** Format: int64 */
             expiresAtTick?: number;
+        };
+        ActiveResearch: {
+            techId?: string;
+            /** Format: int32 */
+            progressTicks?: number;
+            /** Format: int32 */
+            durationTicks?: number;
         };
         BuildingInGame: {
             /** Format: int32 */
@@ -446,10 +501,17 @@ export interface components {
             environmentalScore?: number;
             clock?: components["schemas"]["Clock"];
             population?: components["schemas"]["Population"];
+            /** @enum {string} */
+            difficulty?: "EASY" | "MEDIUM" | "HARD";
+            supervisor?: components["schemas"]["SupervisorState"];
+            research?: components["schemas"]["ResearchDTO"];
+            achievements?: string[];
             districts?: components["schemas"]["District"][];
             tiles?: components["schemas"]["Tile"][];
             activeModifiers?: components["schemas"]["ActiveModifier"][];
+            powerSources?: components["schemas"]["PowerSourceLink"][];
             pendingEvent?: components["schemas"]["PendingEvent"];
+            eventsExhausted?: boolean;
         };
         IncomeBreakdownEntry: {
             source?: string;
@@ -474,12 +536,26 @@ export interface components {
             buildingId?: number;
             /** Format: int32 */
             cost?: number;
+            /** Format: int64 */
+            expiresAtTick?: number;
         };
         Population: {
             /** Format: int32 */
             households?: number;
             /** Format: int32 */
             residents?: number;
+        };
+        PowerSourceLink: {
+            /** Format: int32 */
+            tileId?: number;
+            sourceTileIds?: number[];
+            sourceBuildingIds?: number[];
+        };
+        ResearchDTO: {
+            known?: string[];
+            active?: components["schemas"]["ActiveResearch"];
+            /** @enum {string} */
+            nuclearTier?: "FISSION" | "FUSION" | "COLD_FUSION";
         };
         Resources: {
             /** Format: int32 */
@@ -488,6 +564,29 @@ export interface components {
             popularity?: number;
             /** Format: int32 */
             research?: number;
+        };
+        SupervisorState: {
+            /** Format: int32 */
+            supervisorId?: number;
+            name?: string;
+            /** Format: int32 */
+            perkGoldLevel?: number;
+            /** Format: int32 */
+            perkPopularityLevel?: number;
+            /** Format: int32 */
+            perkResearchLevel?: number;
+            /** Format: int32 */
+            perkGridLevel?: number;
+            /** Format: double */
+            perkGridEfficiency?: number;
+            /** Format: int32 */
+            perkGoldCost?: number;
+            /** Format: int32 */
+            perkPopularityCost?: number;
+            /** Format: int32 */
+            perkResearchCost?: number;
+            /** Format: int32 */
+            perkGridCost?: number;
         };
         Tile: {
             /** Format: int32 */
@@ -518,6 +617,8 @@ export interface components {
             mode: "SCENARIO" | "SANDBOX" | "EXPLORE";
             /** Format: int32 */
             supervisorId?: number;
+            /** @enum {string} */
+            difficulty?: "EASY" | "MEDIUM" | "HARD";
         };
         ZoningRequest: {
             tileIds?: number[];
@@ -626,6 +727,24 @@ export interface components {
             mood?: string;
             trait?: string;
         };
+        TechDTO: {
+            id?: string;
+            name?: string;
+            branch?: string;
+            description?: string;
+            prerequisites?: string[];
+            /** Format: int32 */
+            costResearch?: number;
+            /** Format: int32 */
+            costFunds?: number;
+            /** Format: int32 */
+            durationTicks?: number;
+            /** Format: int32 */
+            unlocksBuildingId?: number;
+            /** Format: int32 */
+            grantsGridCapacity?: number;
+            victory?: boolean;
+        };
         SupervisorDTO: {
             /** Format: int32 */
             id?: number;
@@ -654,6 +773,8 @@ export interface components {
             name?: string;
             category?: string;
             placement?: components["schemas"]["Placement"];
+            canBePurchased?: boolean;
+            requiresTech?: string;
             /** @enum {string} */
             lightProfile?: "OFF" | "EVENING" | "EVENING_TO_MIDNIGHT" | "ALWAYS_ON" | "EVENT";
             stats?: components["schemas"]["BuildingStats"];
@@ -686,6 +807,15 @@ export interface components {
             zones?: string[];
             requiresShoreAdjacency?: boolean;
             requiresAdjacentPowerLine?: boolean;
+            /** Format: int32 */
+            maxPerDistrict?: number;
+        };
+        AchievementDTO: {
+            id?: string;
+            name?: string;
+            description?: string;
+            /** Format: int32 */
+            points?: number;
         };
     };
     responses: never;
@@ -843,6 +973,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SaveSummaryDTO"];
+                };
+            };
+        };
+    };
+    startResearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                techId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GameDTO"];
                 };
             };
         };
@@ -1208,6 +1361,26 @@ export interface operations {
             };
         };
     };
+    listTechs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TechDTO"][];
+                };
+            };
+        };
+    };
     listSupervisors: {
         parameters: {
             query?: never;
@@ -1244,6 +1417,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BuildingDTO"][];
+                };
+            };
+        };
+    };
+    listAchievements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AchievementDTO"][];
                 };
             };
         };

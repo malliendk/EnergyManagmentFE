@@ -3,6 +3,29 @@
    sectioned readouts instead of the old antiquewhite boxes over a plain
    background photo. */
 
+.header-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-chip.difficulty-chip {
+  color: var(--signal-cyan);
+  border-color: var(--signal-cyan);
+}
+
+.events-exhausted-note {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  color: var(--steel-300);
+  border: 1px solid var(--steel-500);
+  border-radius: 2px;
+  background: var(--panel-700);
+}
+
 .dashboard-container {
   display: flex;
   justify-content: center;

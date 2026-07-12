@@ -1,0 +1,109 @@
+<div class="tech-tree-container">
+  @if (!game()) {
+    <p class="loading-note">Loading…</p>
+  } @else {
+    <h4 class="text-center">Tech Tree</h4>
+    <p class="text-center subtitle">
+      Research: {{ game()!.research | number: '1.0-0' }}
+      &middot; Funds: {{ game()!.funds | currency: 'EUR' }}
+      @if (game()!.raw.research?.nuclearTier) {
+        &middot; Nuclear tier: {{ game()!.raw.research?.nuclearTier }}
+      }
+    </p>
+
+    <div class="tech-columns">
+      <section class="tech-column">
+        <h5 class="text-center">University</h5>
+        <p class="column-desc">Broad, cheap, research-points-only — the prerequisite layer.</p>
+        @for (vm of universityTechs(); track vm.tech.id) {
+          <div class="tech-card" [ngClass]="'status-' + vm.status">
+            <div class="tech-card-header">
+              <span class="tech-name">{{ vm.tech.name }}</span>
+              <span class="tech-status-badge">{{ vm.status }}</span>
+            </div>
+            <p class="tech-description">{{ vm.tech.description }}</p>
+            @if (vm.tech.prerequisites && vm.tech.prerequisites.length > 0) {
+              <p class="tech-prereqs">Prerequisites: {{ vm.tech.prerequisites.join(', ') }}</p>
+            }
+            <p class="tech-cost">
+              Cost: {{ vm.tech.costResearch }} research
+              @if (vm.tech.costFunds) { &middot; {{ vm.tech.costFunds | currency: 'EUR' }} }
+              @if (vm.tech.durationTicks) { &middot; {{ vm.tech.durationTicks }} ticks }
+            </p>
+            @if (vm.status === 'active') {
+              <div class="progress-track">
+                <div class="progress-fill" [style.width.%]="vm.progressPercent"></div>
+              </div>
+              <p class="progress-label">{{ vm.progressPercent }}% complete</p>
+            }
+            @if (vm.status === 'locked' && vm.lockReason) {
+              <p class="lock-reason">{{ vm.lockReason }}</p>
+            }
+            @if (vm.status === 'available') {
+              <button
+                type="button"
+                class="research-btn"
+                [disabled]="pendingTechId() === vm.tech.id"
+                (click)="research(vm)">
+                @if (pendingTechId() === vm.tech.id) { Starting… } @else { Research }
+              </button>
+              @if (!canAfford(vm.tech)) {
+                <p class="afford-note">Not enough research or funds yet.</p>
+              }
+            }
+          </div>
+        }
+      </section>
+
+      <section class="tech-column">
+        <h5 class="text-center">Laboratory</h5>
+        <p class="column-desc">Expensive inventions: research + funds + time. One active project at a time.</p>
+        @for (vm of laboratoryTechs(); track vm.tech.id) {
+          <div class="tech-card" [ngClass]="'status-' + vm.status">
+            <div class="tech-card-header">
+              <span class="tech-name">{{ vm.tech.name }}@if (vm.tech.victory) { <span class="victory-star">★ victory</span> }</span>
+              <span class="tech-status-badge">{{ vm.status }}</span>
+            </div>
+            <p class="tech-description">{{ vm.tech.description }}</p>
+            @if (vm.tech.prerequisites && vm.tech.prerequisites.length > 0) {
+              <p class="tech-prereqs">Prerequisites: {{ vm.tech.prerequisites.join(', ') }}</p>
+            }
+            <p class="tech-cost">
+              Cost: {{ vm.tech.costResearch }} research
+              @if (vm.tech.costFunds) { &middot; {{ vm.tech.costFunds | currency: 'EUR' }} }
+              @if (vm.tech.durationTicks) { &middot; {{ vm.tech.durationTicks }} ticks }
+            </p>
+            @if (vm.status === 'active') {
+              <div class="progress-track">
+                <div class="progress-fill" [style.width.%]="vm.progressPercent"></div>
+              </div>
+              <p class="progress-label">{{ vm.progressPercent }}% complete</p>
+            }
+            @if (vm.status === 'locked' && vm.lockReason) {
+              <p class="lock-reason">{{ vm.lockReason }}</p>
+            }
+            @if (vm.status === 'available') {
+              <button
+                type="button"
+                class="research-btn"
+                [disabled]="pendingTechId() === vm.tech.id"
+                (click)="research(vm)">
+                @if (pendingTechId() === vm.tech.id) { Starting… } @else { Research }
+              </button>
+              @if (!canAfford(vm.tech)) {
+                <p class="afford-note">Not enough research or funds yet.</p>
+              }
+            }
+          </div>
+        }
+      </section>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="error-banner">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" (click)="dismissError()">Close</button>
+      </div>
+    }
+  }
+</div>

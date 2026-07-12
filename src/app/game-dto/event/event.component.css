@@ -18,6 +18,27 @@
   margin-bottom: 2px;
 }
 
+.countdown {
+  font-family: var(--font-data);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--signal-amber);
+  margin-bottom: 0.5em;
+}
+
+.events-exhausted-note {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  color: var(--steel-300);
+  padding: 10px 14px;
+  border: 1px solid var(--steel-500);
+  border-radius: 2px;
+  background: var(--panel-700);
+}
+
 .title {
   font-family: var(--font-display);
   font-size: 1.2rem;

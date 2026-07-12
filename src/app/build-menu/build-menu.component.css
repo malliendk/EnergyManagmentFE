@@ -282,6 +282,13 @@
   opacity: 0.45;
 }
 
+.unavailable-reason {
+  font-size: 0.75rem;
+  color: #b91c1c;
+  text-align: center;
+  margin: 4px 0 0;
+}
+
 .card-thumb {
   height: 60px;
   display: flex;

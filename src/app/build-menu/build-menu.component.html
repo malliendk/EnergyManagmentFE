@@ -92,6 +92,7 @@
             @for (building of visibleBuildings; track building.id) {
               <div class="building-card"
                    [ngClass]="[selectedCue(building), !canPurchase(building) ? 'unavailable' : '']"
+                   [title]="!canPurchase(building) ? unavailableReason(building) : ''"
                    draggable="true"
                    (dragstart)="onDragStart(building, $event)"
                    (click)="selectBuilding(building)">
@@ -128,6 +129,9 @@
                       (click)="purchase()">
                 Purchase
               </button>
+              @if (!canPurchase(inspected)) {
+                <p class="unavailable-reason">{{ unavailableReason(inspected) }}</p>
+              }
             }
           </section>
         }

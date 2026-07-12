@@ -35,6 +35,14 @@ export const routes: Routes = [
         path: 'plants',
         loadComponent: () => import('./features/plants/plants-page.component').then(m => m.PlantsPageComponent),
       },
+      {
+        path: 'research',
+        loadComponent: () => import('./features/research/research-page.component').then(m => m.ResearchPageComponent),
+      },
+      {
+        path: 'achievements',
+        loadComponent: () => import('./features/achievements/achievements-page.component').then(m => m.AchievementsPageComponent),
+      },
     ],
   },
   {path: '**', redirectTo: ''},

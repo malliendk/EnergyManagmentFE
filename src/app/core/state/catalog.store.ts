@@ -2,7 +2,7 @@ import {computed, inject, Injectable, signal} from '@angular/core';
 import {toObservable} from '@angular/core/rxjs-interop';
 import {tap} from 'rxjs';
 import {CatalogApi} from '../api/catalog.api';
-import {RawBuildingDTO, RawSupervisorDTO} from '../api/api-types';
+import {RawAchievementDTO, RawBuildingDTO, RawSupervisorDTO, RawTechDTO} from '../api/api-types';
 import {BuildingDTO} from '../../dtos/buildingDTO';
 
 /** A small deterministic accent color per category, for the procedural iso box art. */
@@ -24,7 +24,8 @@ function enrich(raw: RawBuildingDTO): BuildingDTO {
     category: raw.category ?? '',
     description: '',
     allowedZoneTypes: raw.placement?.zones ?? [],
-    canBePurchased: true,
+    canBePurchased: raw.canBePurchased ?? true,
+    requiresTech: raw.requiresTech,
     color: CATEGORY_COLOR[raw.category ?? ''] ?? '#7d8a96',
     imageUri: '',
     modelUrl: '',
@@ -59,17 +60,31 @@ export class CatalogStore {
 
   private readonly buildingsSignal = signal<BuildingDTO[]>([]);
   private readonly supervisorsSignal = signal<RawSupervisorDTO[]>([]);
+  private readonly techsSignal = signal<RawTechDTO[]>([]);
+  private readonly achievementsSignal = signal<RawAchievementDTO[]>([]);
 
   readonly buildings = this.buildingsSignal.asReadonly();
   readonly supervisors = this.supervisorsSignal.asReadonly();
+  readonly techs = this.techsSignal.asReadonly();
+  readonly achievements = this.achievementsSignal.asReadonly();
 
   /** RxJS compatibility bridge — see `GameStore.gameDTO$`. */
   readonly allBuildings$ = toObservable(this.buildingsSignal);
 
   private readonly byIdMap = computed(() => new Map(this.buildingsSignal().map(b => [b.id, b])));
+  private readonly techByIdMap = computed(() => new Map(this.techsSignal().map(t => [t.id, t])));
+  private readonly achievementByIdMap = computed(() => new Map(this.achievementsSignal().map(a => [a.id, a])));
 
   byId(buildingId: number): BuildingDTO | undefined {
     return this.byIdMap().get(buildingId);
+  }
+
+  techById(techId: string): RawTechDTO | undefined {
+    return this.techByIdMap().get(techId);
+  }
+
+  achievementById(achievementId: string): RawAchievementDTO | undefined {
+    return this.achievementByIdMap().get(achievementId);
   }
 
   loadBuildings() {
@@ -81,6 +96,18 @@ export class CatalogStore {
   loadSupervisors() {
     return this.api.supervisors().pipe(
       tap(raw => this.supervisorsSignal.set(raw)),
+    );
+  }
+
+  loadTechs() {
+    return this.api.techs().pipe(
+      tap(raw => this.techsSignal.set(raw)),
+    );
+  }
+
+  loadAchievements() {
+    return this.api.achievements().pipe(
+      tap(raw => this.achievementsSignal.set(raw)),
     );
   }
 }

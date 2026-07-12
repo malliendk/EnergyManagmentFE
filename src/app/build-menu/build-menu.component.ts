@@ -94,6 +94,9 @@ export class BuildMenuComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscription.add(
       this.catalog.allBuildings$.subscribe(buildings => this.allBuildings = buildings));
+    if (this.catalog.techs().length === 0) {
+      this.subscription.add(this.catalog.loadTechs().subscribe());
+    }
     this.subscription.add(
       this.gameStore.gameDTO$.subscribe(gameDTO => this.gameDTO = gameDTO ?? undefined));
     this.subscription.add(
@@ -173,11 +176,36 @@ export class BuildMenuComponent implements OnInit, OnDestroy {
   }
 
   canPurchase(building: BuildingDTO): boolean {
-    return building.canBePurchased !== false && this.canAfford(building);
+    return building.canBePurchased !== false && this.canAfford(building) && this.isTechUnlocked(building);
   }
 
   canAfford(building: BuildingDTO): boolean {
     return !this.gameDTO || this.gameDTO.funds >= building.price;
+  }
+
+  /** `requiresTech` gate (EVENTS_AND_BALANCE_REVIEW.md §b) — e.g. the Laboratory needs
+   *  "engineering-basics" known before it can be purchased like any other building. */
+  isTechUnlocked(building: BuildingDTO): boolean {
+    if (!building.requiresTech) {
+      return true;
+    }
+    const known = this.gameDTO?.raw.research?.known ?? [];
+    return known.includes(building.requiresTech);
+  }
+
+  /** Tooltip text explaining why a building is greyed out — surfaced instead of a silent grey-out. */
+  unavailableReason(building: BuildingDTO): string {
+    if (building.canBePurchased === false) {
+      return 'Not directly purchasable — this building only arrives as an investor offer.';
+    }
+    if (!this.isTechUnlocked(building)) {
+      const tech = this.catalog.techById(building.requiresTech!);
+      return `Requires: ${tech?.name ?? building.requiresTech}`;
+    }
+    if (!this.canAfford(building)) {
+      return 'Not enough funds.';
+    }
+    return '';
   }
 
   thumbFor(building: BuildingDTO | BuildingInGame): string {

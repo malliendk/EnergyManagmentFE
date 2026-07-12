@@ -6,8 +6,16 @@
           <span class="panel-eyebrow">Town hall &mdash; mainframe</span>
           <h4 class="panel-title mainframe-title">City Overview</h4>
         </div>
-        <span class="status-chip ok">Systems nominal</span>
+        <div class="header-chips">
+          @if (gameDTO.difficulty) {
+            <span class="status-chip difficulty-chip">{{ gameDTO.difficulty }}</span>
+          }
+          <span class="status-chip ok">Systems nominal</span>
+        </div>
       </div>
+      @if (gameDTO.eventsExhausted) {
+        <p class="events-exhausted-note">No more investor proposals will arrive this game.</p>
+      }
 
       <div class="mainframe-body">
         <section class="section-block">

@@ -29,8 +29,11 @@ export class SseService {
     this.currentGameId = gameId;
     this.eventSource = new EventSource(this.api.streamUrl(gameId));
     // named events per BACKEND_ARCHITECTURE.md §3: game-update / game-over
-    // both carry a full GameDTO snapshot; clock/world-event are folded into
-    // game-update's clock/pendingEvent fields for F1's purposes.
+    // both carry a full GameDTO snapshot. There is no separate `world-event`
+    // SSE type to listen for: the backend's investor-event rework (see
+    // EVENTS_AND_BALANCE_REVIEW.md a.1) made `GameDTO.pendingEvent` genuinely
+    // stored/derived state, pushed on the ordinary game-update frame that
+    // opens or clears an offer — so this listener set is already complete.
     this.eventSource.addEventListener('game-update', (event: MessageEvent) => this.handleMessage(event));
     this.eventSource.addEventListener('game-over', (event: MessageEvent) => this.handleMessage(event));
     this.eventSource.onerror = () => {

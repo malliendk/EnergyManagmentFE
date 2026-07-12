@@ -79,6 +79,10 @@ export class GamesApi {
     return this.http.post<RawGameDTO>(`${this.base}/games/${gameId}/events/${eventId}/reject`, {});
   }
 
+  startResearch(gameId: string, techId: string): Observable<RawGameDTO> {
+    return this.http.post<RawGameDTO>(`${this.base}/games/${gameId}/research/${techId}`, {});
+  }
+
   explore(gameId: string, request: ExplorationRequest): Observable<RawGameDTO> {
     return this.http.post<RawGameDTO>(`${this.base}/games/${gameId}/exploration`, request);
   }

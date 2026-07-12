@@ -9,6 +9,9 @@
       <button class="cancel" (click)="cancelEvent()" title="Decline and close">&times;</button>
     </div>
     <div modal-body>
+      @if (remainingLabel) {
+        <p class="countdown">Expires in ~{{ remainingLabel }}</p>
+      }
       <p class="description-font">{{ event.description }}</p>
 
       <div class="building-info">
@@ -66,15 +69,18 @@
         <p class="insufficient-note">Not enough funds to accept this offer.</p>
       }
     </div>
-    @if (showNoGridCapacityModal) {
+    @if (showErrorModal) {
       <app-modal
         [showHeader]="true"
         [headerClass]="'bg-danger'">
         <div modal-body class="d-flex flex-column align-items-center">
           <p>{{ errorMessage }}</p>
-          <button class="btn-steel" (click)="toggleGridCapacityModal()">Close</button>
+          <button class="btn-steel" (click)="closeErrorModal()">Close</button>
         </div>
       </app-modal>
     }
   </app-modal>
+}
+@if (!event && gameDTO?.eventsExhausted) {
+  <div class="events-exhausted-note">No more investor proposals will arrive this game.</div>
 }

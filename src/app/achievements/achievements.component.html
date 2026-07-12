@@ -1,0 +1,19 @@
+<div class="achievements-container">
+  <h4 class="text-center">Achievements</h4>
+  <p class="text-center subtitle">{{ earnedCount() }} / {{ achievements().length }} earned &middot; {{ totalPoints() }} points</p>
+
+  <div class="achievements-grid">
+    @for (vm of viewModels(); track vm.achievement.id) {
+      <div class="achievement-card" [ngClass]="{earned: vm.earned}">
+        <div class="achievement-icon">{{ vm.earned ? '🏆' : '🔒' }}</div>
+        <div class="achievement-body">
+          <div class="achievement-name">{{ vm.achievement.name }}</div>
+          <div class="achievement-description">{{ vm.achievement.description }}</div>
+          <div class="achievement-points">{{ vm.achievement.points }} pts</div>
+        </div>
+      </div>
+    } @empty {
+      <p class="empty-note">Loading achievements…</p>
+    }
+  </div>
+</div>

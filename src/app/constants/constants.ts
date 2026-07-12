@@ -35,3 +35,8 @@ export const WEATHER_TYPE_RAINY = 'rainy';
 export const COAL_PLANT_ID = 40;
 export const POWER_LINE_ID: number = 14;
 export const BRIDGE_ID: number = 15;
+
+/** Tech-tree institution gates (EVENTS_AND_BALANCE_REVIEW.md §b): a UNIVERSITY-branch tech
+ *  requires a University placed; a LABORATORY-branch tech requires a Laboratory placed. */
+export const UNIVERSITY_ID = 53;
+export const LABORATORY_ID = 64;
