@@ -96,11 +96,26 @@ const CATALOG: Record<number, BuildingMapDef> = {
   53: { w: 3, d: 3, boxHeight: 52 }, // Universiteit
 
   // --- City highlights ---
-  60: { w: 4, d: 4, boxHeight: 40 }, // Tropisch zwemparadijs
-  61: { w: 5, d: 4, boxHeight: 48 }, // Pretpark
-  62: { w: 4, d: 4, boxHeight: 44 }, // Snow World
-  63: { w: 4, d: 4, boxHeight: 50 }, // Shopping Resort
-  64: { w: 3, d: 3, boxHeight: 42 }, // Laboratorium
+  60: { // Tropisch zwemparadijs — turquoise pool, water slide, cabana + palm
+    w: 4, d: 4,
+    stamp: { url: 'assets/photos/tropical-aqua-park-iso.svg', viewBoxWidth: 269.6, viewBoxHeight: 145, anchorX: 0.503, anchorY: 0.959, fill: 1.053, sink: 2 },
+  },
+  61: { // Pretpark — ferris wheel + candy-striped entrance gate + pennant bunting
+    w: 5, d: 4,
+    stamp: { url: 'assets/photos/theme-park-iso.svg', viewBoxWidth: 300, viewBoxHeight: 160, anchorX: 0.553, anchorY: 0.963, fill: 1.042, sink: 2 },
+  },
+  62: { // Snow World — indoor-ski-hall wedge roof (Ski Dubai-style), racing stripe + snowflake
+    w: 4, d: 4,
+    stamp: { url: 'assets/photos/snow-world-iso.svg', viewBoxWidth: 287.2, viewBoxHeight: 153.2, anchorX: 0.5, anchorY: 0.982, fill: 1.122, sink: 2 },
+  },
+  63: { // Shopping Resort — colorful storefront row, pylon sign, rooftop beach umbrella
+    w: 4, d: 4,
+    stamp: { url: 'assets/photos/shopping-resort-iso.svg', viewBoxWidth: 285.6, viewBoxHeight: 156, anchorX: 0.469, anchorY: 0.962, fill: 1.116, sink: 2 },
+  },
+  64: { // Laboratorium — clean paneled building under an oversized glass dome
+    w: 3, d: 3,
+    stamp: { url: 'assets/photos/laboratory-iso.svg', viewBoxWidth: 207.84, viewBoxHeight: 126.96, anchorX: 0.5, anchorY: 0.953, fill: 1.083, sink: 2 },
+  },
 };
 
 const CATEGORY_DEFAULTS: Record<string, BuildingMapDef> = {

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-135.6 -11 269.6 145">
+  <g id="building">
+  <polygon points="-128,59 0,123 0,128 -128,64" fill="#c9ac72" stroke="#8a6c42" stroke-width="0.6"/>
+  <polygon points="0,123 128,59 128,64 0,128" fill="#dcc088" stroke="#8a6c42" stroke-width="0.6"/>
+  <polygon points="0,-5 128,59 0,123 -128,59" fill="#e8d3a3" stroke="#a9895a" stroke-width="0.6"/>
+  <polygon points="0,11 96,59 0,107 -96,59" fill="#f2ede0" stroke="#c9ac72" stroke-width="0.8"/>
+  <polygon points="0,22 73.6,58.8 0,95.6 -73.6,58.8" fill="#2fb6c4" stroke="#1c8e9a" stroke-width="0.8"/>
+  <polygon points="0,22 36.8,40.4 -6.4,42.8 -24,34" fill="#5cd4e0"/>
+  <line x1="-48" y1="53.95" x2="-32" y2="71.55" stroke="rgba(255,255,255,0.55)" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="0" y1="58.75" x2="16" y2="76.35" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-linecap="round"/>
+  <polygon points="70.4,30.8 92.8,42 92.8,67 70.4,55.8" fill="#e7dcc4" stroke="#a9895a" stroke-width="0.6"/>
+  <polygon points="92.8,42 115.2,30.8 115.2,55.8 92.8,67" fill="#f6efe0" stroke="#a9895a" stroke-width="0.6"/>
+  <polygon points="92.8,19.6 115.2,30.8 92.8,42 70.4,30.8" fill="#fbf7ee" stroke="#c9ac72" stroke-width="0.6"/>
+  <polygon points="70.4,26.8 92.8,38 92.8,42 70.4,30.8" fill="#eadfca" stroke="#a9895a" stroke-width="0.6"/>
+  <polygon points="92.8,38 115.2,26.8 115.2,30.8 92.8,42" fill="#f8f2e2" stroke="#a9895a" stroke-width="0.6"/>
+  <polygon points="92.8,15.6 115.2,26.8 92.8,38 70.4,26.8" fill="#ffffff" stroke="#c9ac72" stroke-width="0.6"/>
+  <polyline points="92.8,28.8 51.2,15.2 41.6,50.4 -12.8,49" fill="none" stroke="#ff8a3d" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="92.8,28.8 51.2,15.2 41.6,50.4 -12.8,49" fill="none" stroke="#ffb26b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+  <polygon points="-116.8,51.2 -88,65.6 -88,72.6 -116.8,58.2" fill="#e7dcc4" stroke="#a9895a" stroke-width="0.6"/>
+  <polygon points="-88,65.6 -60.8,52 -60.8,59 -88,72.6" fill="#f6efe0" stroke="#a9895a" stroke-width="0.6"/>
+  <polygon points="-89.6,37.6 -60.8,52 -88,65.6 -116.8,51.2" fill="#ffffff" stroke="#c9ac72" stroke-width="0.6"/>
+  <polygon points="-129.6,48.6 -88,69.4 -88,72 -129.6,51.2" fill="#e05e46" stroke="#c14b34" stroke-width="0.6"/>
+  <polygon points="-88,69.4 -48,49.4 -48,52 -88,72" fill="#f57b62" stroke="#c14b34" stroke-width="0.6"/>
+  <polygon points="-89.6,28.6 -48,49.4 -88,69.4 -129.6,48.6" fill="#ff8a70" stroke="#c14b34" stroke-width="0.6"/>
+  <line x1="12.8" y1="102.2" x2="12.8" y2="76" stroke="#8a6c42" stroke-width="2.2"/>
+  <ellipse cx="2.88" cy="71.66" rx="15" ry="4.8" fill="#3f9c52" stroke="#2d7a3d" stroke-width="0.5" transform="rotate(-156 2.88 71.66)"/>
+  <ellipse cx="22.1" cy="71.04" rx="15" ry="4.8" fill="#3f9c52" stroke="#2d7a3d" stroke-width="0.5" transform="rotate(-28 22.1 71.04)"/>
+  <ellipse cx="5.36" cy="82.2" rx="13" ry="4.16" fill="#3f9c52" stroke="#2d7a3d" stroke-width="0.5" transform="rotate(140 5.36 82.2)"/>
+  <ellipse cx="20.86" cy="81.58" rx="13" ry="4.16" fill="#3f9c52" stroke="#2d7a3d" stroke-width="0.5" transform="rotate(35 20.86 81.58)"/>
+  <ellipse cx="13.42" cy="66.08" rx="14" ry="4.48" fill="#3f9c52" stroke="#2d7a3d" stroke-width="0.5" transform="rotate(-86 13.42 66.08)"/>
+  <circle cx="12.8" cy="76" r="2.4" fill="#6b4a2a"/>
+  </g>
+</svg>
